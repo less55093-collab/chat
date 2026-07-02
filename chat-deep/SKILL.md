@@ -17,6 +17,8 @@ Reuse-first must survive the handoff. If a candidate is marked `adopt`, or if a 
 
 `$chat-deep` is more permissive than `$chat`, but only for research. It may install or configure research-related skills, plugins, MCP servers, CLIs, packages, and API clients after explicit user confirmation. It must not modify product code, migrations, production data, app assets, commits, branches, or deployment state.
 
+When `$chat-deep` receives a problem from `$chat`, it should preserve the challenge-tested framing instead of restarting from a shallow reading. Its research job is to validate, revise, or reject the remaining assumptions with external evidence and project fit checks.
+
 ## Permission Boundary
 
 Allowed after explicit user confirmation:
@@ -59,6 +61,7 @@ Use existing paths when the user provides one or when the active conversation al
 - `User need`: the current understanding of the request.
 - `Research depth`: `light`, `standard`, `deep`, or `exhaustive`.
 - `Scope`: included questions, excluded questions, source constraints, and output path.
+- `Assumption pressure test`: key assumptions inherited from `$chat` or discovered during intake, plus whether each is retained, revised, rejected, or still unknown.
 - `Done`: completed phases and concrete artifacts produced.
 - `Next action`: the next single action or phase.
 - `Stop condition`: what proves the current phase can advance.
@@ -70,11 +73,11 @@ Use existing paths when the user provides one or when the active conversation al
 
 For reuse-first research, `SOURCES.md` must also record candidate projects or packages that were rejected, including the reason: stale maintenance, incompatible license, weak docs, poor fit, missing capability, risky dependency surface, or unclear adoption path.
 
-`FINDINGS.md` records synthesized claims. Each finding should include supporting sources, confidence, project relevance, and any contradiction or caveat.
+`FINDINGS.md` records synthesized claims. Each finding should include supporting sources, confidence, project relevance, and any contradiction, caveat, or disconfirming evidence.
 
-`DECISIONS.md` records recommended directions, rejected alternatives, deferred questions, and the rationale for each decision.
+`DECISIONS.md` records recommended directions, rejected alternatives, rejected or revised assumptions, deferred questions, and the rationale for each decision.
 
-`RESEARCH_BRIEF.md` is the final user-facing and `$work`-facing brief. It must be assembled from `RESEARCH_STATE.md`, `SOURCES.md`, `FINDINGS.md`, and `DECISIONS.md`, not by restarting research.
+`RESEARCH_BRIEF.md` is the final user-facing and `$work`-facing brief. It must be assembled from `RESEARCH_STATE.md`, `SOURCES.md`, `FINDINGS.md`, and `DECISIONS.md`, not by restarting research. It must summarize how the recommendation survived the assumption pressure test.
 
 ### State Machine
 
@@ -99,7 +102,7 @@ State meanings:
 - `collecting`: search, crawl, inspect repositories, collect official docs, or gather raw sources.
 - `extracting`: read and extract relevant evidence from collected sources.
 - `synthesizing`: turn evidence into findings, patterns, options, and tradeoffs.
-- `validating`: check source quality, contradictions, stale facts, project fit, and coverage gaps.
+- `validating`: check source quality, contradictions, stale facts, project fit, disconfirming evidence, and coverage gaps.
 - `handoff_ready`: final recommendation and `$work` task capsules are ready for review.
 - `complete`: user-facing closeout has been delivered and the brief path is known.
 - `blocked`: progress requires missing credentials, unavailable tools, user scope decisions, or external state.
@@ -165,6 +168,7 @@ Always state:
 - The proposed research depth.
 - Whether the request is tool-like and therefore requires reuse-first discovery before custom design.
 - Whether the problem framing has been confirmed by the user.
+- Which assumptions came from `$chat` or intake and need external pressure testing.
 
 ### 2. Classify Research Depth
 
@@ -247,6 +251,14 @@ For `standard`, `deep`, and `exhaustive` research, cover:
 - Risks, failure modes, tradeoffs, and rejected alternatives.
 - How findings map back to the user's specific project.
 
+Before synthesizing the final recommendation, run a research pressure test:
+
+- Name the strongest assumptions that make the leading recommendation look correct.
+- Look for disconfirming evidence, incompatible constraints, stale-source risk, and cases where the recommendation fails.
+- Record retained, revised, rejected, and still-unknown assumptions in `FINDINGS.md` and `DECISIONS.md`.
+- If a major assumption fails, return to `collecting` or `extracting` with the smallest search that can rebuild the recommendation.
+- In user-facing output, summarize the challenged conclusion; do not expose a long hidden reasoning trail.
+
 For tool-like requests, conduct reuse-first discovery before proposing a bespoke design. A "wheel" can be an open-source project, commercial or hosted product, official API, standard protocol, mature vendor workflow, template, CLI, plugin, MCP server, or documented industry solution. Search across likely ecosystems and record a candidate matrix with:
 
 - Candidate name, URL, source type, license, maturity, and maintenance signal.
@@ -296,6 +308,9 @@ Use this structure:
 ## Evaluation Logic
 [The criteria and reasoning used to judge candidates. Explain why the recommendation follows from the evidence.]
 
+## Pressure Test
+[Key assumptions tested, disconfirming evidence considered, assumptions retained, assumptions revised or rejected, and unresolved uncertainty.]
+
 ## Recommendation
 [The preferred direction and rationale. For tool-like requests, name the adopted project, package, API, CLI, MCP server, plugin, fork, template, standard, hosted product, or industry approach whenever one is viable.]
 
@@ -312,7 +327,7 @@ Use this structure:
 [How $work should prove the implementation is correct.]
 
 ## Work Handoff
-[A $work-ready implementation handoff following the chat/task capsule style: problem, goals, non-goals, execution mode, topology, task capsules, verification, and risks.]
+[A $work-ready implementation handoff following the chat/task capsule style: problem, goals, non-goals, plan quality check, execution mode, topology, task capsules, verification, and risks.]
 
 ## Rerun Inputs
 [Query, depth, tools, source constraints, date, and any relevant versions.]
@@ -343,6 +358,8 @@ The final `Work Handoff` section in the markdown brief must be sufficient for `$
 - Current context with links to local files when relevant.
 - Goals and non-goals.
 - Acceptance criteria.
+- Assumption pressure test summary: retained assumptions, revised or rejected assumptions, and remaining uncertainty.
+- Plan quality check: requirement coverage, alternative review, failure preview, verification map, and task capsule integrity.
 - Reuse decision: direct use, wrap/integrate, fork/adapt, reference-only, or build custom, with rationale when applicable.
 - Adopted source: the exact project, package, API, CLI, MCP server, plugin, template, fork, or "none".
 - Adoption path: install/use directly, wrap/integrate, fork/adapt, vendor/template import, API integration, reference-only, or build custom.

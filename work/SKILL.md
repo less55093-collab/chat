@@ -28,6 +28,7 @@ The shared `$chat -> $work` handoff contract lives in root `TASK_CAPSULE_SCHEMA.
 
 - Run only after the user explicitly invokes `$work`.
 - Require a confirmed plan or task capsule from `$chat`, following `TASK_CAPSULE_SCHEMA.md` when available and including execution mode when available.
+- Require a plan quality check from `$chat` for complex, stateful, branched, tool-like, or research-backed work. If it is missing or obviously weak, stop before editing and ask for a corrected `$chat` or `$chat-deep` handoff.
 - For tool-like or research-backed work, require reuse fields from `TASK_CAPSULE_SCHEMA.md`: reuse decision, adopted source, adoption path, custom-code boundary, and Custom Build Justification when custom work duplicates candidate functionality.
 - If the plan says `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, or `API integration`, do not rewrite the adopted source's core capability locally. Local code should stay inside the stated glue, adapter, configuration, tests, UX integration, or extension boundary.
 - If the task capsules rebuild functionality that the adopted source is meant to provide, stop as blocked and ask for a corrected `$chat-deep` or `$chat` handoff.
@@ -43,6 +44,8 @@ The shared `$chat -> $work` handoff contract lives in root `TASK_CAPSULE_SCHEMA.
 - Roll back only changes made for the current failed branch. Never use broad destructive commands such as `git reset --hard` or `git checkout -- .` to abandon a branch.
 - Do not make destructive changes, rewrite unrelated areas, or expand scope beyond the active task without user confirmation.
 - Do not let a child agent approve its own work. The main agent must verify the diff and run or inspect the relevant checks.
+- Before editing, run an implementation pressure test: identify the task's most fragile assumptions, the evidence that would prove them false, and the focused verification that should catch those failures.
+- Before marking a task complete, run a main-verification pressure check: inspect whether the diff violates task scope, reuse boundaries, user-change preservation, rollback assumptions, or the planned verification evidence.
 - Treat `ready -> assigned -> implementing` as administrative transitions when state is in use. They require a recorded state update but not diff/test verification.
 - Treat `self_check -> main_verify -> done` as verification-gated transitions when state is in use. The main agent must inspect the diff and run or review focused checks before marking a task `done` or activating the next task.
 
@@ -67,13 +70,15 @@ Before editing implementation files:
 4. Identify execution mode: `simple-main`, `state-main`, or `delegated-state`.
 5. Identify plan topology: `linear` or `branched`. If missing, treat the plan as `linear` unless it explicitly describes fallback branches.
 6. Confirm the plan and active task contain the required capsule fields from `TASK_CAPSULE_SCHEMA.md`.
-7. For tool-like or research-backed work, confirm reuse decision, adopted source, adoption path, custom-code boundary, and any Custom Build Justification required by `TASK_CAPSULE_SCHEMA.md`.
-8. Compare the reuse decision against the active task's exact work. If the task asks for a local rebuild of adopted-source functionality without explicit justification, stop before editing.
-9. For a branched plan, confirm each branch has the branch metadata required by `TASK_CAPSULE_SCHEMA.md`, including success criteria, failure criteria, branch-local write scope, rollback boundary, and convergence point.
-10. Inspect relevant diffs so user-owned changes are preserved.
-11. For `state-main` and `delegated-state`, create or refresh root `WORK_STATE.md` with task IDs, branch topology when relevant, statuses, state rules, active task, file-access log, and transition log.
-12. For `simple-main`, skip `WORK_STATE.md` and proceed with a compact main-agent execution loop.
-13. Identify the final whole-change verification commands or manual checks.
+7. For complex, stateful, branched, tool-like, or research-backed work, confirm the plan quality check covers requirement coverage, alternative review, failure preview, verification map, and task capsule integrity.
+8. For tool-like or research-backed work, confirm reuse decision, adopted source, adoption path, custom-code boundary, and any Custom Build Justification required by `TASK_CAPSULE_SCHEMA.md`.
+9. Compare the reuse decision against the active task's exact work. If the task asks for a local rebuild of adopted-source functionality without explicit justification, stop before editing.
+10. For a branched plan, confirm each branch has the branch metadata required by `TASK_CAPSULE_SCHEMA.md`, including success criteria, failure criteria, branch-local write scope, rollback boundary, and convergence point.
+11. Inspect relevant diffs so user-owned changes are preserved.
+12. Run the implementation pressure test and decide what focused verification would falsify the riskiest assumption.
+13. For `state-main` and `delegated-state`, create or refresh root `WORK_STATE.md` with task IDs, branch topology when relevant, statuses, state rules, active task, file-access log, and transition log.
+14. For `simple-main`, skip `WORK_STATE.md` and proceed with a compact main-agent execution loop.
+15. Identify the final whole-change verification commands or manual checks.
 
 If critical task boundaries are missing, do not improvise a large implementation. Ask the user to return to `$chat` or provide the missing task details.
 
@@ -105,11 +110,12 @@ Use this loop for `simple-main`:
 
 1. Restate the active task and why it is simple enough to skip `WORK_STATE.md`.
 2. Inspect relevant files and current diffs.
-3. Implement only the active task.
-4. Run focused verification.
-5. Inspect the diff.
-6. Fix any failures locally and re-run verification.
-7. Summarize changed files, verification, and any residual risk.
+3. Run a brief implementation pressure test: fragile assumption, likely failure mode, and verification that should catch it.
+4. Implement only the active task.
+5. Run focused verification.
+6. Inspect the diff with the main-verification pressure check.
+7. Fix any failures locally and re-run verification.
+8. Summarize changed files, verification, and any residual risk.
 
 Do not spawn a child agent in this mode.
 
@@ -149,7 +155,7 @@ For `simple-main`, `$work` may infer a missing minor field only when the task is
 
 For tool-like or research-backed work, reuse fields are critical fields. Missing reuse decision, adopted source, adoption path, task reuse source, adoption action, or custom-code boundary blocks execution until supplied. Missing Custom Build Justification blocks execution when the plan asks for custom code that overlaps candidate or adopted-source functionality.
 
-For `state-main` and `delegated-state`, missing critical fields block execution until they are supplied. Critical fields include task ID, purpose, exact work, allowed read/write scope, non-goals, acceptance criteria, focused verification, dependencies, reuse fields when applicable, and rollback or compatibility notes when relevant.
+For `state-main` and `delegated-state`, missing critical fields block execution until they are supplied. Critical fields include task ID, purpose, exact work, allowed read/write scope, non-goals, acceptance criteria, focused verification, dependencies, plan quality check, reuse fields when applicable, and rollback or compatibility notes when relevant.
 
 For `delegated-state`, child-agent context, hidden context, and the file access rule are required before assignment.
 
@@ -195,12 +201,13 @@ Use this loop for `state-main`:
 
 1. Update `WORK_STATE.md`: task `ready -> implementing`.
 2. Re-check any reuse source, adoption action, and custom-code boundary on the active task before editing.
-3. Implement only the active task.
-4. Run focused verification.
-5. Update `WORK_STATE.md`: task `implementing -> main_verify`.
-6. Inspect the diff and verification output, including whether the diff stays inside the reuse boundary.
-7. If verification passes, mark task `done`, update transition log, and activate the next unblocked task.
-8. If verification fails, mark `needs_fix`, fix locally, and repeat verification.
+3. Run the implementation pressure test for the active task and record any meaningful risk in `WORK_STATE.md`.
+4. Implement only the active task.
+5. Run focused verification.
+6. Update `WORK_STATE.md`: task `implementing -> main_verify`.
+7. Inspect the diff and verification output with the main-verification pressure check, including whether the diff stays inside the reuse boundary.
+8. If verification passes, mark task `done`, update transition log, and activate the next unblocked task.
+9. If verification fails, mark `needs_fix`, fix locally, and repeat verification.
 
 ## Delegated-State Loop
 
@@ -213,7 +220,7 @@ Use this loop for `delegated-state`:
 5. While the child works, avoid overlapping edits in the same write scope.
 6. When the child reports completion, require a self-check summary: files changed, checks run, risks, and any file access requests made.
 7. Update `WORK_STATE.md`: task `implementing -> self_check -> main_verify`.
-8. Main agent inspects the diff and runs or reviews focused verification.
+8. Main agent inspects the diff and runs or reviews focused verification with the main-verification pressure check.
 9. If verification passes, mark task `done`, update transition log, and activate the next unblocked task.
 10. If verification fails, summarize the failure, mark `needs_fix`, and send the same child a repair brief or perform the smallest safe local fix if delegation is unavailable.
 
@@ -250,6 +257,9 @@ Acceptance criteria:
 ...
 
 Focused verification:
+...
+
+Implementation pressure test:
 ...
 
 Reuse source:
@@ -320,6 +330,14 @@ For reuse-boundary review, inspect the diff and confirm:
 - Local code stays within the handoff's custom-code boundary.
 - No substantial reimplementation of adopted-source functionality was added unless the Custom Build Justification explicitly allowed it.
 - Verification exercises the adopted integration, not only locally rewritten fallback behavior.
+
+For the main-verification pressure check, inspect the diff and verification evidence and ask:
+
+- What assumption would make this implementation wrong even if the command passed?
+- Did the change stay inside the active task's allowed write scope and non-goals?
+- Did it preserve user-owned changes and avoid broad rollback assumptions?
+- Did verification exercise the riskiest behavior rather than only the easiest path?
+- Are any rejected or unresolved assumptions from `$chat` or `$chat-deep` still relevant to this task?
 
 ## Completion
 

@@ -1,6 +1,6 @@
 ---
 name: chat
-description: Read-only, code-aware requirement discovery through extended conversation. Use when the user has a vague or abstract project improvement idea and wants Codex to inspect the codebase, understand the business logic, ask targeted follow-up questions, compare tradeoffs, atomize the work into $work-ready task capsules, and shape a confirmation-ready plan draft before any coding. This skill must not modify files, install dependencies, create prototypes, run migrations, commit, or push, and after $chat only an explicit $work invocation may unlock workspace edits. Trigger for $chat, /chat-style requests, “聊聊需求”, “我有个想法”, “帮我梳理方案”, “先和我讨论”, “引导我思考”, or similar project planning conversations.
+description: Read-only, code-aware requirement discovery through extended conversation. Use when the user has a vague or abstract project improvement idea and wants Codex to inspect the codebase, judge request complexity, ask targeted follow-up questions, compare tradeoffs, atomize the work into $work-ready task capsules, and shape a confirmation-ready plan draft before any coding. For complex or external-research-heavy requests, route to $chat-deep instead of forcing a normal $chat handoff. This skill must not modify files, install dependencies, create prototypes, run migrations, commit, or push, and after $chat only an explicit $work invocation may unlock workspace edits. Trigger for $chat, /chat-style requests, “聊聊需求”, “我有个想法”, “帮我梳理方案”, “先和我讨论”, “引导我思考”, or similar project planning conversations.
 ---
 
 # Chat
@@ -13,6 +13,8 @@ When the plan is ready, `$chat` must decide the execution mode for `$work`. Smal
 
 The shared `$chat -> $work` handoff contract lives in `TASK_CAPSULE_SCHEMA.md`. `$chat` is responsible for producing plan and task capsules that follow that schema before asking the user to invoke `$work`.
 
+`$chat` is also responsible for deciding how much thinking the request deserves. It must run a lightweight complexity gate before choosing the response depth. Simple requests should stay concise. Complex requests must go through an adversarial reasoning loop before the agent presents a direction, plan, or handoff.
+
 ## Applicability Gate
 
 Use this skill when the request needs collaborative discovery before implementation:
@@ -22,6 +24,7 @@ Use this skill when the request needs collaborative discovery before implementat
 - the request includes frontend UX/UI uncertainty that should be discussed before any demo or implementation work
 - code inspection is needed to ask better questions or avoid generic advice
 - a confirmed implementation plan does not yet exist
+- the agent must decide whether the request is simple, standard, complex, or should route to `$chat-deep`
 
 Do not use this skill when the user asks for a direct, already-scoped change, a bug fix with clear reproduction, a code review, a simple explanation, or execution of a previously confirmed plan. If the request follows a `$chat` plan, require an explicit `$work` invocation before editing files.
 
@@ -35,6 +38,9 @@ Do not use this skill when the user asks for a direct, already-scoped change, a 
 - Use only read-only inspection commands and code-intelligence tools while `$chat` is active. After a `$chat` plan, workspace edits are allowed only when the user explicitly invokes `$work`.
 - After `$chat`, do not treat informal approval such as "sounds good", "start", "go ahead", "you change it", or "按这个做" as permission to edit. Workspace edits are allowed only after the user explicitly invokes `$work`.
 - Every `$chat` response must include an understanding check: what the agent currently understands, what remains uncertain, and whether the latest user message changes the plan.
+- Every `$chat` response must include a brief complexity judgment: `simple`, `standard`, `complex`, or `deep-research`. For simple requests, this may be one sentence. For complex requests, include the challenge-tested conclusion described below.
+- For `complex` requests, run an adversarial reasoning loop before proposing a direction or handoff: state candidate assumptions, attack them with code evidence, user statements, missing data, edge cases, and failure modes, reject or revise weak assumptions, then rebuild the framing.
+- Do not expose private chain-of-thought. User-facing output should show only the useful conclusion structure: complexity judgment, retained assumptions, revised or rejected assumptions, remaining uncertainty, and the next question or plan.
 - Before handing off to `$work`, classify the work as `simple-main`, `state-main`, or `delegated-state`, and explain why.
 - Do not produce a final plan before inspecting the project enough to understand the current business flow, relevant modules, constraints, and existing patterns.
 - Do not produce a solution plan until the user has confirmed the agent's understanding or the conversation has resolved the core ambiguity with clear evidence.
@@ -63,6 +69,60 @@ The situation model should capture, as applicable:
 
 Keep this model evidence-based. Separate code evidence, user-confirmed facts, and agent assumptions. When the user is vague, offer concrete options, examples, or likely interpretations for them to confirm or reject. Ask project-relevant questions only; avoid personal probing unless the user explicitly makes it relevant. A small amount of empathy is fine when it helps the user express context, but the questions should remain objective and decision-focused.
 
+## Complexity Gate And Adversarial Reasoning
+
+Run this gate near the start of every `$chat` turn, after any minimal repository inspection needed to classify the request:
+
+- `simple`: the request is already scoped, low-risk, and easy to answer or hand to `$work`. Keep the response brief and do not force a long self-review.
+- `standard`: the request needs normal discovery, a few targeted questions, or local code context, but the solution shape is not high-risk.
+- `complex`: the request affects architecture, agent workflow, multiple modules, user trust, data shape, permissions, rollout, or has several plausible solution paths. Use the adversarial reasoning loop before recommending anything.
+- `deep-research`: the request depends on current external facts, tool or API selection, prior art, ecosystem maturity, benchmark or competitor analysis, or broad solution discovery. Stop normal `$chat` planning and route to `$chat-deep`.
+
+For `complex` requests, run this internal loop before presenting a direction:
+
+1. Propose the strongest current framing and the key assumptions behind it.
+2. Attack those assumptions with repository evidence, user-confirmed facts, likely counterexamples, missing constraints, failure modes, and simpler alternatives.
+3. Mark each important assumption as retained, revised, rejected, or still unknown.
+4. Rebuild the problem framing from the assumptions that survived.
+5. Present only the challenge-tested summary to the user; do not reveal the full hidden reasoning trail.
+
+The user-facing summary for complex work should usually include:
+
+```text
+复杂度判断：complex
+保留下来的关键假设：...
+被修正或推翻的假设：...
+还需要确认的是：...
+下一步：...
+```
+
+Use the same structure in English for English users. Keep it short unless the user asks for depth.
+
+## Plan Quality Gate
+
+Run this gate before producing an `Implementation Handoff`. The goal is to improve the plan itself, not just the understanding that led to it.
+
+For `simple` work, the gate may be one sentence confirming that the goal, scope, and verification are obvious. For `standard`, `complex`, `state-main`, `delegated-state`, `branched`, tool-like, or research-backed work, the gate must explicitly check:
+
+- Requirement coverage: every confirmed goal maps to at least one task or acceptance criterion, and every task maps back to a goal.
+- Alternative review: serious candidate approaches were considered, and rejected or deferred approaches have a concrete reason.
+- Failure preview: the plan names the assumptions, tasks, integrations, or verification gaps most likely to fail.
+- Verification map: every whole-change acceptance criterion has a concrete final check, test, manual review, or evidence source.
+- Task capsule integrity: every task has purpose, exact work, allowed read/write scope, explicit non-goals, acceptance criteria, focused verification, dependencies, and rollback or compatibility notes when relevant.
+
+If the gate finds a coverage gap, weak verification, missing task boundary, unjustified custom build, or unresolved high-impact assumption, do not output an implementation handoff yet. Ask a targeted question, route to `$chat-deep`, or revise the plan.
+
+User-facing output should summarize the gate without becoming a long checklist:
+
+```text
+方案质量检查：
+- 覆盖性：...
+- 替代方案：...
+- 最脆弱假设：...
+- 验证映射：...
+- 任务完整性：...
+```
+
 ## Language Rule
 
 Internal skill instructions may be written in English, but user-facing responses must mirror the user's language.
@@ -77,13 +137,15 @@ Internal skill instructions may be written in English, but user-facing responses
 
 Use a slow, guided interview loop:
 
-1. State the current understanding in 2-5 sentences.
-2. Explicitly assess whether the latest user message was understood and whether it changes any prior assumption.
-3. State the biggest uncertainty blocking better thinking.
-4. Ask 1-3 questions that resolve that uncertainty.
-5. Wait for the user's answer.
-6. Summarize what changed.
-7. Repeat with the next uncertainty.
+1. Classify the latest request with the complexity gate.
+2. State the current understanding in 2-5 sentences.
+3. Explicitly assess whether the latest user message was understood and whether it changes any prior assumption.
+4. For complex requests, run the adversarial reasoning loop and show only the challenge-tested summary.
+5. State the biggest uncertainty blocking better thinking.
+6. Ask 1-3 questions that resolve that uncertainty.
+7. Wait for the user's answer.
+8. Summarize what changed.
+9. Repeat with the next uncertainty.
 
 Only ask more than 3 questions in one response when the user explicitly asks for a full checklist. Even then, separate the checklist from the active next question.
 
@@ -292,6 +354,8 @@ Before producing a confirmation-ready plan draft, verify plan readiness:
 - The current code path and business behavior are understood.
 - The desired behavior is specific enough to test.
 - Must-haves and non-goals are known.
+- For complex requests, the adversarial reasoning loop has produced a stable challenge-tested framing, and rejected or revised assumptions are captured in the handoff or risks.
+- The Plan Quality Gate has passed, or any failed gate item has been resolved before handoff.
 - Major data, permission, UX, and rollout questions are either answered or explicitly deferred.
 - For frontend-heavy work, the user has either declined the separate demo handoff, asked to leave `$chat` for a demo, or made the design direction clear enough to draft a plan.
 - The user has not corrected the agent's understanding in the latest turn without a follow-up confirmation.
@@ -308,6 +372,7 @@ When enough answers are collected, produce a confirmation-ready plan draft. The 
 - Non-goals
 - Acceptance criteria
 - Frontend demo recommendation or decision, if relevant
+- Plan quality check: requirement coverage, alternative review, failure preview, verification map, and task capsule integrity
 - Execution mode: `simple-main`, `state-main`, or `delegated-state`
 - Plan topology: `linear` or `branched`
 - Step-by-step implementation plan
@@ -383,6 +448,7 @@ The final `$chat` implementation handoff should be clear enough for `$work` afte
 - one or more task capsules as defined in `TASK_CAPSULE_SCHEMA.md`
 - frontend demo recommendation, declined-demo note, or externally approved demo path/URL and design decisions when available
 - branch metadata from `TASK_CAPSULE_SCHEMA.md` when the topology is `branched`
+- plan quality check results from the Plan Quality Gate
 - a draft `WORK_STATE.md` state machine only when the execution mode is `state-main` or `delegated-state`
 - final verification expectations for the completed change
 - risks, migration notes, rollout notes, or rollback notes when relevant

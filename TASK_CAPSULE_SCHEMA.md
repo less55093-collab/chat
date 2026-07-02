@@ -22,6 +22,7 @@ A plan capsule describes the whole change. `$chat` should include these fields b
 | Goals | Yes | Outcomes the implementation must achieve. |
 | Non-goals | Yes | Explicitly excluded behavior, files, workflows, or quality bars. |
 | Deferred decisions | When applicable | Decisions intentionally left outside this work. |
+| Plan quality check | Yes | Requirement coverage, alternative review, failure preview, verification map, and task capsule integrity. May be compact for `simple-main`; must be explicit for complex, stateful, branched, tool-like, or research-backed work. |
 | Reuse decision | Required for tool-like or research-backed work | `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, `API integration`, `reference-only`, `build custom`, or `not applicable`, with rationale. |
 | Adopted source | Required when reuse decision is not `not applicable` | Exact project, package, API, CLI, MCP server, plugin, template, fork, or `none`. Include URL or local path when known. |
 | Adoption path | Required when reuse decision is not `not applicable` | How implementation should use the adopted source: install/use directly, wrap, fork, vendor, call API, or use as reference only. |
@@ -110,6 +111,7 @@ Each branch point must define:
 
 - Inspect enough context before drafting capsules.
 - Ask targeted questions until the problem, scope, and acceptance criteria are clear enough.
+- Run the Plan Quality Gate before handoff. If coverage, alternatives, failure preview, verification, or task boundaries are weak, revise the plan or keep asking questions.
 - Produce capsules that match this schema before handing off to `$work`.
 - For tool-like or research-backed work, carry reuse decisions into both the plan capsule and each relevant task capsule.
 - If recommending `build custom`, include a concrete Custom Build Justification instead of relying on generic preference or convenience.
@@ -121,6 +123,7 @@ Each branch point must define:
 
 - Confirm explicit `$work` invocation before editing.
 - Consume the confirmed capsules instead of inventing a new plan.
+- Check the plan quality fields before editing. For complex, stateful, branched, tool-like, or research-backed work, missing or obviously weak plan quality checks are critical handoff gaps.
 - For tool-like or research-backed work, verify that task capsules implement the stated reuse decision. If a plan says to reuse but the tasks rebuild equivalent functionality, stop as blocked and ask for a corrected handoff.
 - Reject silent custom rebuilds unless the plan includes Custom Build Justification and a clear custom-code boundary.
 - Classify missing execution mode only when the task is small and safe enough to do so.
@@ -137,6 +140,7 @@ Current context:
 Goals:
 Non-goals:
 Deferred decisions:
+Plan quality check:
 Execution mode:
 Plan topology:
 Whole-change acceptance criteria:
