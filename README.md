@@ -1,4 +1,14 @@
 # 更新
+
+本轮针对"$work 很少派子代理、部分结果不达标"做了一次系统性强化：
+
+- **委派默认方向翻转**：非小任务默认走状态机和子代理。`simple-main` 需要正向的"够小证据"才能选，并新增一组硬升级触发条件（3+ 任务、3+ 文件、branched 拓扑、auth/支付/迁移/外部 API 等敏感面）——命中任何一条就不允许 `simple-main`。
+- **验证台账（Verification Ledger）**：每次 `$work` 完成都必须输出一张台账，每条验收标准对应一行"实际执行的命令 + 原始输出摘录 + 结论"。没有输出摘录的条目一律视为未验证，杜绝"应该没问题"式交付。
+- **独立审查**：`simple-main` 和 `state-main` 在完成前必须派一个只读审查子代理，独立检查 diff、验收标准和台账证据；写代码的上下文不能独自批准自己的工作。
+- **运行时模式升级**：执行中如果实际规模超出分类（文件数超限、任务开始裂变），就地升级执行模式并补建 `WORK_STATE.md`，不再一路 simple 到底。
+- **并行委派**：`delegated-state` 中无依赖、写范围不重叠的任务可以并行分派给多个子代理，让委派同时带来隔离和速度收益；主代理仍逐个验证。
+- **结构校验脚本**：新增 `work/scripts/check_completion.py`，在提示词之外提供一层硬校验——检查完成总结是否包含完整的验证台账、独立审查结论、交付真实性声明和落地清单，台账证据与交付声明是否自洽。
+
 因为目前vibecoding 大家重复造轮子的可能性很大，所以我让chat在复杂问题上会优先寻找可复用的一些经验或者工具，再使用这些经验或工具来完成具体任务。
 
 新增和强化了 `$chat-deep`：它不是“上来就搜索”的技能，而是先用多轮问题把用户真正想解决的问题、背景、约束和成功标准问清楚，再做外部深度调研、竞品 / 先例 / 工具 / 库 / API / MCP / 插件发现，最后输出一份可以直接交给 `$work` 执行的研究简报和任务交接。
@@ -70,9 +80,13 @@
 
 它支持三种执行模式：
 
-- `simple-main`：小而明确的任务，由主代理直接实现和验证，不创建 `WORK_STATE.md`。
-- `state-main`：多步骤但不适合委派的任务，由主代理按状态机推进，并维护 `WORK_STATE.md`。
-- `delegated-state`：较复杂、可拆分的任务，通过 `WORK_STATE.md` 管理状态，并由子代理执行受限任务，主代理负责最终验证。
+- `simple-main`：小而明确的任务，由主代理直接实现和验证，不创建 `WORK_STATE.md`。选择它需要正向的"够小证据"，且不能命中任何硬升级触发条件；完成前仍需一个只读审查子代理独立把关。
+- `state-main`：多步骤但不适合委派的任务，由主代理按状态机推进，并维护 `WORK_STATE.md`；完成前同样需要独立审查。
+- `delegated-state`：较复杂、可拆分的任务，通过 `WORK_STATE.md` 管理状态，并由子代理执行受限任务，主代理负责最终验证。无依赖且写范围不重叠的任务可以并行分派。
+
+委派和状态机是非小任务的默认姿态，`simple-main` 是需要证明的例外。执行中如果实际规模超出分类，`$work` 会就地升级模式，而不是回头阻塞。
+
+每次完成都必须输出验证台账：每条验收标准对应实际执行的命令、原始输出摘录和结论。`work/scripts/check_completion.py` 可以对完成总结做结构校验，作为提示词之外的硬约束层。
 
 `$work` 还支持线性计划和分支计划。分支计划用于处理无法通过只读分析提前解决的不确定实现路径；每个分支都需要明确的成功标准、失败标准和回滚边界。
 
@@ -141,7 +155,7 @@
 mkdir -p ~/.codex/skills/chat ~/.codex/skills/work ~/.codex/skills/chat-deep ~/.codex/skills/chat-init ~/.codex/skills/chat-explore
 cp SKILL.md ~/.codex/skills/chat/SKILL.md
 cp -R agents ~/.codex/skills/chat/
-cp -R work/SKILL.md work/agents ~/.codex/skills/work/
+cp -R work/SKILL.md work/agents work/scripts ~/.codex/skills/work/
 cp chat-deep/SKILL.md ~/.codex/skills/chat-deep/SKILL.md
 cp -R chat-init/SKILL.md chat-init/agents ~/.codex/skills/chat-init/
 cp -R chat-explore/SKILL.md chat-explore/agents ~/.codex/skills/chat-explore/
@@ -171,7 +185,9 @@ cp -R chat-explore/SKILL.md chat-explore/agents ~/.codex/skills/chat-explore/
 │   └── openai.yaml             # $chat 的界面元数据
 ├── work/
 │   ├── SKILL.md                # $work 执行技能定义
-│   └── agents/openai.yaml
+│   ├── agents/openai.yaml
+│   └── scripts/
+│       └── check_completion.py # 完成总结结构校验脚本（验证台账 / 独立审查 / 交付声明 / 落地清单）
 ├── chat-deep/
 │   └── SKILL.md                # $chat-deep 深度调研和复用优先技能定义
 ├── chat-init/
@@ -194,8 +210,9 @@ cp -R chat-explore/SKILL.md chat-explore/agents ~/.codex/skills/chat-explore/
 - 复杂问题默认 reuse-first，优先找已有工具、库、API、插件、协议、模板和行业实践。
 - 读写边界明确，保护用户已有工作。
 - `$chat / $chat-deep -> $work` 使用共享任务胶囊协议，避免计划和执行端协议漂移。
-- 小任务轻量处理，大任务使用状态机和必要的子代理协作。
-- 每个任务都要有验收标准和验证方式。
+- 委派和状态机是非小任务的默认姿态；`simple-main` 需要正向的够小证据，命中硬升级触发条件时必须升级模式。
+- 每个任务都要有验收标准和验证方式；完成时每条验收标准必须有"实际命令 + 原始输出摘录"的台账证据。
+- 写代码的上下文不能独自批准自己的工作：子代理的工作由主代理验证，主代理自己的工作由只读审查子代理独立检查。
 - 测试账号、sandbox 凭据、已登录浏览器、真实设备、生产近似数据或第三方配置是交付必要条件时，必须在 `$chat` 阶段主动询问；无法提供时必须降级声明。
 - 分支方案只用于真实不确定性，不用于普通偏好选择。
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Work"
   short_description: "Execute confirmed plans by complexity mode"
-  default_prompt: "Use $work after I have explicitly approved a $chat plan. Follow the plan's execution mode: simple-main for small direct main-agent tasks without WORK_STATE.md or child agents, state-main for resumable main-agent execution with WORK_STATE.md, and delegated-state for child-agent implementation with file access requests and main-agent verification."
+  default_prompt: "Use $work after I have explicitly approved a $chat plan. Follow the plan's execution mode: simple-main for small direct main-agent tasks without WORK_STATE.md, state-main for resumable main-agent execution with WORK_STATE.md, and delegated-state for child-agent implementation with file access requests and main-agent verification. Delegation and state tracking are the default for non-trivial work; re-check the hard escalation triggers and escalate the mode in place when the real scope outgrows the classification. Every completion must include a Verification Ledger (command + raw output excerpt per acceptance criterion) and an Independent Review verdict."

@@ -1,6 +1,6 @@
 ---
 name: work
-description: "Execute a confirmed $chat plan after explicit $work invocation. Use $chat's execution-mode decision: simple-main for small tasks handled directly by the main agent without WORK_STATE.md or child agents; state-main for resumable multi-step work handled by the main agent with WORK_STATE.md; delegated-state for larger work that uses WORK_STATE.md plus child-agent implementation and main-agent verification. Do not invent a new plan; consume the confirmed task capsules and verification criteria. For research-backed or tool-like work, enforce the handoff's reuse decision and do not silently rebuild functionality that an adopted source is supposed to provide."
+description: "Execute a confirmed $chat plan after explicit $work invocation. Use $chat's execution-mode decision: simple-main for small tasks handled directly by the main agent without WORK_STATE.md or child agents; state-main for resumable multi-step work handled by the main agent with WORK_STATE.md; delegated-state for larger work that uses WORK_STATE.md plus child-agent implementation and main-agent verification. Delegation and state tracking are the default for non-trivial work: simple-main requires affirmative evidence of smallness, and mode escalation triggers are hard thresholds, not preferences. Every completion must include a Verification Ledger mapping each acceptance criterion to an executed command and its raw output. Do not invent a new plan; consume the confirmed task capsules and verification criteria. For research-backed or tool-like work, enforce the handoff's reuse decision and do not silently rebuild functionality that an adopted source is supposed to provide."
 ---
 
 # Work
@@ -13,9 +13,9 @@ For tool-like or research-backed work, `$work` must also consume the reuse decis
 
 Execution modes:
 
-- `simple-main`: the main agent implements and verifies directly. Do not create `WORK_STATE.md`. Do not spawn a child agent.
+- `simple-main`: the main agent implements and verifies directly. Do not create `WORK_STATE.md`. Do not spawn an implementation child agent; the read-only Independent Review agent is still required before completion.
 - `state-main`: create or update root `WORK_STATE.md`; the main agent implements each task and verifies transitions.
-- `delegated-state`: create or update root `WORK_STATE.md`; assign one active task at a time to one child agent, while the main agent owns scope, file-access decisions, diff review, verification, and final completion evidence.
+- `delegated-state`: create or update root `WORK_STATE.md`; assign tasks to child agents — one at a time for dependent tasks, in parallel batches for independent tasks with disjoint write scopes — while the main agent owns scope, file-access decisions, diff review, verification, and final completion evidence.
 
 Plan topologies:
 
@@ -25,6 +25,17 @@ Plan topologies:
 The shared `$chat -> $work` handoff contract lives in root `TASK_CAPSULE_SCHEMA.md`. `$work` consumes plan and task capsules from that schema; it does not redefine the interface or silently expand the plan.
 
 For real-environment-sensitive work, `$work` also consumes the handoff's real-world readiness fields. It must distinguish checks the agent can run alone from user-assisted checks, real-environment checks, and simulated-only or not-verified gaps. `$work` must not claim ready-to-use delivery when the plan only supports local or simulated verification.
+
+## Hard Rules
+
+These few rules outrank everything else in this file. If context pressure ever forces prioritization, keep these:
+
+1. **Execute, don't infer.** Any change with a runtime surface must be actually run at least once before it is called done. Static checks never substitute.
+2. **Evidence or it didn't happen.** Every acceptance criterion gets a row in the Verification Ledger with the command actually run and an excerpt of its raw output. A criterion without an output excerpt is unverified.
+3. **No self-approval.** The context that wrote the code never solely approves it. In `delegated-state` the main agent verifies the child; in `simple-main` and `state-main` an independent read-only review agent inspects the diff and evidence before completion.
+4. **Delegation is the default for non-trivial work.** `simple-main` must be justified by affirmative smallness evidence; when in doubt, escalate the mode, never downgrade it.
+5. **Escalate in place when reality outgrows the plan.** If hard thresholds are crossed mid-execution, upgrade the execution mode immediately instead of finishing in a mode that no longer fits.
+6. **Truthful completion.** If any check was skipped, downgraded, or only simulated, the completion summary says so explicitly. "Blocked" and "limited delivery" are acceptable outcomes; a false "done" is not.
 
 ## Operating Contract
 
@@ -36,18 +47,20 @@ For real-environment-sensitive work, `$work` also consumes the handoff's real-wo
 - If the plan says `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, or `API integration`, do not rewrite the adopted source's core capability locally. Local code should stay inside the stated glue, adapter, configuration, tests, UX integration, or extension boundary.
 - If the task capsules rebuild functionality that the adopted source is meant to provide, stop as blocked and ask for a corrected `$chat-deep` or `$chat` handoff.
 - If realistic verification requires user-provided access, data, device state, browser session, deployment target, or external service configuration that was not collected in `$chat`, stop as blocked before editing or before claiming completion. Ask for a corrected handoff or explicit confirmation that delivery will be simulated-only or pending user verification.
-- If execution mode is missing, make the smallest safe classification before editing: use `simple-main` for small low-risk work, and use `state-main` or `delegated-state` only when the task actually benefits from state or child-agent delegation.
+- If execution mode is missing, classify it yourself using the Execution Mode Rules, including the hard escalation triggers. Default upward when in doubt: prefer `state-main` over `simple-main`, and `delegated-state` when tasks are separable. Record the classification and its reason.
 - Do not create `WORK_STATE.md` for `simple-main`.
 - Create or update root `WORK_STATE.md` only for `state-main` or `delegated-state`.
-- Execute one active task at a time. Do not start the next task until the current task is verified.
+- Re-check the hard escalation triggers whenever the active task's real scope becomes visible. Escalate the execution mode in place when a trigger fires; never finish a task in a mode its real scope has outgrown.
+- Execute one active task at a time by default. In `delegated-state`, tasks with no dependency relationship and disjoint write scopes may run as parallel child agents; the main agent still verifies each result individually before marking it done.
 - For branched plans, execute only one branch candidate at a time.
 - Do not continue past a branch point until one branch passes verification and main-agent review.
 - Do not improvise unplanned branches. If all planned branches fail, stop as blocked and report evidence.
-- Assign child agents only in `delegated-state`.
+- Assign implementation child agents only in `delegated-state`. Read-only Independent Review agents are used in every mode.
 - Preserve user changes. Inspect worktree status and relevant diffs before editing or integrating child changes. Never revert unrelated changes.
 - Roll back only changes made for the current failed branch. Never use broad destructive commands such as `git reset --hard` or `git checkout -- .` to abandon a branch.
 - Do not make destructive changes, rewrite unrelated areas, or expand scope beyond the active task without user confirmation.
 - Do not let a child agent approve its own work. The main agent must verify the diff and run or inspect the relevant checks.
+- Do not let the main agent solely approve its own implementation either. In `simple-main` and `state-main`, before completion, spawn one read-only Independent Review agent that inspects the diff, acceptance criteria, and verification evidence, and returns pass or fail with reasons. See Independent Review.
 - Before editing, run an implementation pressure test: identify the task's most fragile assumptions, the evidence that would prove them false, and the focused verification that should catch those failures.
 - Before marking a task complete, run a main-verification pressure check: inspect whether the diff violates task scope, reuse boundaries, user-change preservation, rollback assumptions, or the planned verification evidence.
 - Treat `ready -> assigned -> implementing` as administrative transitions when state is in use. They require a recorded state update but not diff/test verification.
@@ -64,6 +77,51 @@ For real-environment-sensitive work, `$work` also consumes the handoff's real-wo
 - **Codebase consistency**: naming, structure, and idioms match the surrounding code; no leftover debug prints, commented-out blocks, or unused imports introduced by this change.
 
 If any of these cannot be satisfied, the work is not complete. Report it as blocked or as an explicitly limited delivery with the gap named in the Delivery truth statement — never as done.
+
+## Verification Ledger
+
+The Verification Ledger is the mandatory evidence artifact of every `$work` completion, in every execution mode. It converts "I verified it" from a narrative claim into a checkable product.
+
+Rules:
+
+- One row per acceptance criterion — every whole-change criterion and every task-level criterion of completed tasks.
+- Each row records the exact command or action actually executed, an excerpt of its raw output (the decisive lines, not a paraphrase), and a verdict.
+- A row without a raw output excerpt is `unverified`, no matter how confident the narrative is. "Should work", "looks correct", and "tests should pass" are not output.
+- Rows that require user assistance or a real environment that was not available record verdict `pending-user` or `not-verified` with the reason — never a silent pass.
+- The ledger goes verbatim into the completion summary, using this exact format:
+
+```text
+验证台账
+
+| # | 验收标准 | 执行的命令/动作 | 关键输出摘录 | 结论 |
+|---|---------|---------------|-------------|------|
+| 1 | ... | `command actually run` | `decisive output lines` | pass / fail / pending-user / not-verified(原因) |
+```
+
+For English users, use the heading `Verification Ledger` with the same columns. Any `fail` row means the work is not complete. Any `pending-user` or `not-verified` row must be reflected in the Delivery truth statement and the Landing Checklist's known-limits section.
+
+## Independent Review
+
+The context that wrote the code must not solely approve it. Confirmation bias makes self-verification structurally weak, so every execution mode ends with a review by a context that did not write the change:
+
+- `delegated-state`: the main agent already reviews child work; that satisfies this requirement for child-implemented tasks.
+- `simple-main` and `state-main`: before the completion summary, spawn one read-only Independent Review child agent.
+
+The Independent Review agent receives only: the diff (or changed file list), the acceptance criteria, the non-goals and allowed write scope, and the draft Verification Ledger. It must not receive the main agent's reasoning about why the work is correct. Its brief:
+
+```text
+You are a read-only reviewer. You did not write this change and must not edit anything.
+
+Given the diff, acceptance criteria, scope boundaries, and Verification Ledger below, answer:
+1. Does the diff stay inside the allowed write scope and respect the non-goals?
+2. Does every acceptance criterion have a ledger row with a real command and raw output excerpt?
+3. Does the evidence actually prove the criterion, or only something adjacent to it?
+4. What is the most likely way this change is broken despite the passing checks?
+
+Return: pass or fail, plus reasons. Fail on any unproven criterion, scope violation, or evidence that does not match its claim.
+```
+
+If the reviewer returns fail, fix the issue or the evidence gap and re-run the review. If the environment genuinely cannot spawn a child agent, record that limitation in the completion summary and perform the review checklist manually as a distinct, final pass — this is the fallback, not the default.
 
 ## Proactive Blocker Surfacing
 
@@ -102,7 +160,7 @@ Before editing implementation files:
 1. Confirm the user explicitly invoked `$work`.
 2. Run the Git Safety Gate.
 3. Confirm a `$chat` plan exists, or that the user supplied an equivalent atomic task with acceptance criteria.
-4. Identify execution mode: `simple-main`, `state-main`, or `delegated-state`.
+4. Identify execution mode: `simple-main`, `state-main`, or `delegated-state`. Check the handoff's choice against the hard escalation triggers in Execution Mode Rules; if a trigger contradicts the handoff, escalate and record why.
 5. Identify plan topology: `linear` or `branched`. If missing, treat the plan as `linear` unless it explicitly describes fallback branches.
 6. Confirm the plan and active task contain the required capsule fields from `TASK_CAPSULE_SCHEMA.md`.
 7. For complex, stateful, branched, tool-like, or research-backed work, confirm the plan quality check covers requirement coverage, alternative review, failure preview, verification map, and task capsule integrity.
@@ -121,40 +179,81 @@ If critical task boundaries are missing, do not improvise a large implementation
 
 ## Execution Mode Rules
 
-Choose `simple-main` when all or most are true:
+Delegation and state tracking are the default posture for non-trivial work. The burden of proof sits on choosing `simple-main`, not on escalating away from it.
 
-- one small task or a tiny set of tightly coupled edits
-- one or two files, or a narrow generated/local sync action
+### Hard escalation triggers
+
+If any of the following holds, `simple-main` is not allowed regardless of how simple the task feels:
+
+- the plan contains 3 or more task capsules
+- the expected write scope spans 3 or more files, or any file count is "unknown, inspect first"
+- the plan topology is `branched`
+- the work touches auth, permissions, payments, migrations, external APIs, deployment, or production-like data
+- the work is tool-like or research-backed with a reuse decision to enforce
+- the handoff names resumability, interruption risk, or multi-session execution as a concern
+
+If any of the following holds, prefer `delegated-state` over `state-main`:
+
+- 2 or more tasks have disjoint write scopes and no mutual dependency
+- a task's implementation benefits from isolation from the main conversation context (large file churn, noisy exploration, risky refactor)
+- the plan has 5 or more task capsules
+
+### Choosing `simple-main`
+
+`simple-main` requires affirmative evidence of smallness — all of the following, not "most":
+
+- exactly one task, or a tiny set of tightly coupled edits
+- write scope of one or two known files
 - low-risk and easily reversible
-- no meaningful benefit from a child agent
 - verification is a simple read, parse, lint, diff, or focused command
+- none of the hard escalation triggers above apply
 
-Choose `state-main` when:
+When the handoff says `simple-main` but a hard trigger applies, do not silently comply: escalate the mode, record the escalation and its trigger in `WORK_STATE.md`, and mention it in the completion summary.
+
+### Choosing `state-main`
+
+Use `state-main` when escalation triggers rule out `simple-main` but delegation adds no value:
 
 - several dependent tasks need resumability
+- tasks share overlapping write scopes that make parallel child agents unsafe
 - the main agent can implement more safely than a child
-- state tracking matters more than delegation
 
-Choose `delegated-state` when:
+If the handoff chose `delegated-state`, downgrading to `state-main` requires a recorded reason in `WORK_STATE.md` (for example: tasks turned out to be inseparable, or child-agent tooling is unavailable). Never downgrade merely because delegation feels slower or less convenient.
+
+### Choosing `delegated-state`
+
+Use `delegated-state` when tasks are separable:
 
 - tasks have clear ownership and can be handed to a child
 - implementation benefits from isolation or independent self-check
-- the work is broad enough that state plus delegation reduces risk
+- independent tasks can run as parallel child agents (see Parallel Delegation)
+
+### Runtime mode escalation
+
+Mode classification is not fixed at startup. Re-check the hard triggers whenever the active task's real scope becomes visible. Escalate in place when:
+
+- actual files touched exceed the `simple-main` bound (3+ files) → escalate to `state-main`: create `WORK_STATE.md` retroactively, recording work already done as completed tasks
+- tasks begin splitting into separable sub-tasks with disjoint scopes → escalate to `delegated-state`
+- an interruption, blocker, or user round-trip makes resumability matter → escalate to at least `state-main`
+
+Escalation is cheap and always allowed. De-escalation mid-run is not allowed without user confirmation. Record every escalation with its trigger in `WORK_STATE.md` and the completion summary. Returning to `$chat` remains the right path only when the *plan itself* no longer fits reality (see Proactive Blocker Surfacing); a mode misfit alone is fixed by escalating, not by blocking.
 
 ## Simple Main-Agent Loop
 
 Use this loop for `simple-main`:
 
-1. Restate the active task and why it is simple enough to skip `WORK_STATE.md`.
+1. Restate the active task and the affirmative smallness evidence that justifies skipping `WORK_STATE.md`. Confirm no hard escalation trigger applies.
 2. Inspect relevant files and current diffs.
 3. Run a brief implementation pressure test: fragile assumption, likely failure mode, and verification that should catch it.
 4. Implement only the active task.
-5. Run focused verification.
-6. Inspect the diff with the main-verification pressure check.
-7. Fix any failures locally and re-run verification.
-8. Summarize changed files, verification, and any residual risk.
+5. Run focused verification and record each acceptance criterion's command and raw output into the draft Verification Ledger.
+6. Re-check the hard escalation triggers against what was actually touched; escalate to `state-main` if the real scope outgrew the classification.
+7. Inspect the diff with the main-verification pressure check.
+8. Fix any failures locally and re-run verification.
+9. Run the Independent Review with a read-only child agent.
+10. Summarize changed files, the Verification Ledger, the review verdict, and any residual risk.
 
-Do not spawn a child agent in this mode.
+Do not spawn an implementation child agent in this mode. The read-only Independent Review agent is required, not optional.
 
 ## WORK_STATE.md Format
 
@@ -242,11 +341,13 @@ Use this loop for `state-main`:
 2. Re-check any reuse source, adoption action, and custom-code boundary on the active task before editing.
 3. Run the implementation pressure test for the active task and record any meaningful risk in `WORK_STATE.md`.
 4. Implement only the active task.
-5. Run focused verification.
+5. Run focused verification and record the task's acceptance criteria, commands, and raw output excerpts into the draft Verification Ledger.
 6. Update `WORK_STATE.md`: task `implementing -> main_verify`.
-7. Inspect the diff and verification output with the main-verification pressure check, including whether the diff stays inside the reuse boundary.
+7. Inspect the diff and verification output with the main-verification pressure check, including whether the diff stays inside the reuse boundary. Re-check the hard escalation triggers; escalate to `delegated-state` if tasks became separable.
 8. If verification passes, mark task `done`, update transition log, and activate the next unblocked task.
 9. If verification fails, mark `needs_fix`, fix locally, and repeat verification.
+
+After all tasks are done and before the completion summary, run the Independent Review with a read-only child agent over the whole change.
 
 ## Delegated-State Loop
 
@@ -259,11 +360,29 @@ Use this loop for `delegated-state`:
 5. While the child works, avoid overlapping edits in the same write scope.
 6. When the child reports completion, require a self-check summary: files changed, checks run, risks, and any file access requests made.
 7. Update `WORK_STATE.md`: task `implementing -> self_check -> main_verify`.
-8. Main agent inspects the diff and runs or reviews focused verification with the main-verification pressure check.
+8. Main agent inspects the diff and runs or reviews focused verification with the main-verification pressure check, recording the task's ledger rows with real commands and raw output excerpts.
 9. If verification passes, mark task `done`, update transition log, and activate the next unblocked task.
 10. If verification fails, summarize the failure, mark `needs_fix`, and send the same child a repair brief or perform the smallest safe local fix if delegation is unavailable.
 
-Do not continue to later tasks while the current task has failing checks, unresolved diff concerns, or unclear ownership.
+Do not continue to later tasks while the current task has failing checks, unresolved diff concerns, or unclear ownership. Parallel-running tasks under Parallel Delegation are the one exception: they were started together precisely because they have no dependency or scope overlap, and each still passes main verification individually.
+
+## Parallel Delegation
+
+In `delegated-state`, delegation should also buy speed, not only isolation. Dispatch multiple child agents at once when all of the following hold for every task in the batch:
+
+- no task in the batch depends on another task in the batch
+- write scopes are fully disjoint — no shared files, no shared generated artifacts
+- none of the tasks is a branch attempt (branches always run one at a time)
+- `WORK_STATE.md` records each task's `assigned` state and its batch membership before dispatch
+
+Rules while a batch is in flight:
+
+- The main agent makes no edits inside any batch task's write scope.
+- File Access Requests from one child that touch another batch task's write scope are denied or deferred until that task completes.
+- Each child's result goes through the full `self_check -> main_verify` gate individually. A batch is never verified "as a whole".
+- If two children's changes conflict despite disjoint declared scopes, treat it as a scope-declaration failure: stop the batch, resolve ownership, and record the correction in `WORK_STATE.md`.
+
+Batch size should follow the natural dependency structure of the plan — do not force unrelated tasks together, and do not serialize independent tasks out of habit.
 
 ## Child Agent Brief
 
@@ -362,7 +481,7 @@ Use the lightest check that proves the task — but "lightest" never means "stat
 - real-world or user-assisted verification when behavior depends on accounts, roles, permissions, external APIs, production-like data, devices, browser sessions, deployments, callback URLs, or third-party service settings
 - reuse-boundary review when the task adopts an external project, package, API, CLI, MCP server, plugin, fork, or template
 
-Execution evidence rule: for any task that changes runtime behavior, the verification record must show the behavior was exercised — a test that runs the new code path, a command invocation with its output, a server response, or an observed UI state. If execution is genuinely impossible in the current environment, name that as a delivery limitation instead of quietly substituting a weaker check.
+Execution evidence rule: for any task that changes runtime behavior, the verification record must show the behavior was exercised — a test that runs the new code path, a command invocation with its output, a server response, or an observed UI state. Every piece of evidence lands as a Verification Ledger row: command, raw output excerpt, verdict. If execution is genuinely impossible in the current environment, name that as a delivery limitation instead of quietly substituting a weaker check.
 
 Read verification output before claiming success. If a command cannot run, explain why and run the strongest narrower check available. Record the limitation in `WORK_STATE.md` only when a state file exists.
 
@@ -409,15 +528,25 @@ When all tasks are complete:
 
 - run the final whole-change verification sweep identified at startup
 - run the Polish Pass and confirm the Delivery Quality Bar holds for the whole change
+- run the Independent Review (or confirm main-agent review of all child work in `delegated-state`)
 - update `WORK_STATE.md` status to `complete` only if a state file exists for this run
 - summarize changed files
-- summarize execution mode and whether a child agent was used
+- summarize execution mode, whether it was escalated at runtime and why, and whether child agents were used (including parallel batches)
 - summarize plan topology and, for branched plans, which branch was selected or why all branches failed
-- summarize final verification result with execution evidence: what was actually run and what was observed, not just which checks were selected
+- include the full Verification Ledger — every acceptance criterion with its executed command, raw output excerpt, and verdict
+- state the Independent Review verdict and what it flagged, if anything
 - summarize real-world verification result and the Delivery truth statement
 - note remaining risks, skipped checks, or deferred items
 - confirm that every planned task passed verification
 - produce a **Landing Checklist** as the final section of the completion summary
+
+The completion summary has a checkable structure. If `work/scripts/check_completion.py` is available (in this repo or the installed skill directory), write the summary to a temp file and run the script against it before presenting it to the user:
+
+```bash
+python3 work/scripts/check_completion.py /tmp/completion_summary.md
+```
+
+The script verifies the structural contract: a Verification Ledger with output excerpts and verdicts for every row, an Independent Review verdict, a Delivery truth statement, and a Landing Checklist with a conclusion line. Fix any reported gap before presenting the summary. If the script is unavailable, apply the same checks manually.
 
 ### Landing Checklist
 

@@ -9,7 +9,7 @@ description: Read-only, code-aware requirement discovery through extended conver
 
 Use this skill to turn an unclear project idea into a grounded, confirmation-ready plan draft through code-aware conversation only. Bias toward sustained questioning over premature planning: ask fewer questions per turn, ask more follow-ups over time, and do not advance until the user's intent is actually understood.
 
-When the plan is ready, `$chat` must decide the execution mode for `$work`. Small tasks should be marked `simple-main` so `$work` can execute them directly with the main agent, without a state machine or child agent. Larger tasks should be broken into task capsules, and `$chat` should draft a `WORK_STATE.md` state machine only when the chosen execution mode needs one. `$chat` must not write that file or any other workspace file.
+When the plan is ready, `$chat` must decide the execution mode for `$work`. Delegation and state tracking are the default posture for non-trivial work: only tasks with affirmative smallness evidence and no hard escalation trigger should be marked `simple-main` for direct main-agent execution. Larger tasks should be broken into task capsules, and `$chat` should draft a `WORK_STATE.md` state machine only when the chosen execution mode needs one. `$chat` must not write that file or any other workspace file.
 
 The shared `$chat -> $work` handoff contract lives in `TASK_CAPSULE_SCHEMA.md`. `$chat` is responsible for producing plan and task capsules that follow that schema before asking the user to invoke `$work`.
 
@@ -496,15 +496,24 @@ End by asking the user to confirm or revise the plan. State clearly that even af
 
 ### 6.5 Decide `$work` Execution Mode
 
-Classify the implementation before handoff:
+Classify the implementation before handoff. Delegation and state tracking are the default posture for non-trivial work; `simple-main` must be earned by affirmative smallness evidence, not assumed.
 
-- `simple-main`: small, low-risk, easy to verify, usually one or two files, no meaningful benefit from child-agent delegation. `$work` should not create `WORK_STATE.md`; the main agent implements and verifies directly.
-- `state-main`: multiple dependent steps or resumability matters, but child-agent delegation would add more overhead than value. `$work` should create or update `WORK_STATE.md`; the main agent implements and verifies each task.
-- `delegated-state`: enough complexity, uncertainty, or separable ownership to benefit from child-agent implementation. `$work` should create or update `WORK_STATE.md`, assign active tasks to child agents as specified, and keep main-agent verification as the gate.
+Hard escalation triggers — if any applies, do not choose `simple-main`:
 
-Prefer `simple-main` for small skill edits, copy tweaks, single-file fixes, metadata updates, narrow documentation changes, and low-risk reversible changes.
+- the plan contains 3 or more task capsules
+- the expected write scope spans 3 or more files, or any file count is "unknown, inspect first"
+- the plan topology is `branched`
+- the work touches auth, permissions, payments, migrations, external APIs, deployment, or production-like data
+- the work is tool-like or research-backed with a reuse decision to enforce
+- resumability, interruption risk, or multi-session execution matters
 
-Use `state-main` or `delegated-state` when the work has multiple phases, broad file ownership, risky integration, unknown test shape, or likely interruptions.
+Prefer `delegated-state` over `state-main` when 2 or more tasks have disjoint write scopes and no mutual dependency, when implementation benefits from isolation, or when the plan has 5 or more task capsules. Independent tasks with disjoint write scopes should be marked as parallelizable so `$work` can dispatch them as a parallel child-agent batch.
+
+- `simple-main`: exactly one task or a tiny set of tightly coupled edits, one or two known files, low-risk, easily verified, and no hard trigger applies. `$work` should not create `WORK_STATE.md`; the main agent implements directly, then a read-only review agent independently checks the result.
+- `state-main`: escalation triggers rule out `simple-main`, but tasks are too interdependent or scope-overlapping for useful delegation. `$work` should create or update `WORK_STATE.md`; the main agent implements and verifies each task, then a read-only review agent independently checks the whole change.
+- `delegated-state`: tasks are separable with clear ownership. `$work` should create or update `WORK_STATE.md`, assign tasks to child agents (in parallel when independent), and keep main-agent verification as the gate.
+
+When choosing `simple-main`, state the affirmative smallness evidence in the handoff. `$work` re-checks the hard triggers at startup and during execution, and will escalate the mode in place if the real scope outgrows this classification — so classify honestly rather than optimistically.
 
 ### 6.6 Draft The `$work` State Machine When Needed
 
@@ -545,7 +554,7 @@ The final `$chat` implementation handoff should be clear enough for `$work` afte
 - real-world readiness conditions, verification levels, user-assisted verification requests, and delivery truth statement
 - **landing instructions**: after `$work` finishes, what does the user need to do to actually use the result? Include setup commands, environment variables, config changes, migration steps, how to start/run the feature, and how to verify it works from the user's perspective. If there are no manual steps and the feature is immediately usable after `$work`, state that explicitly.
 - a draft `WORK_STATE.md` state machine only when the execution mode is `state-main` or `delegated-state`
-- final verification expectations for the completed change
+- final verification expectations for the completed change, written so each whole-change acceptance criterion can become a Verification Ledger row in `$work` (a concrete command or observable action per criterion, not a vague "manually test")
 - risks, migration notes, rollout notes, or rollback notes when relevant
 
 If any of those items are unknown, list them under risks or open questions instead of hiding them inside an implementation step.

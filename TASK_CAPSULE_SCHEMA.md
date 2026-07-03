@@ -33,10 +33,10 @@ A plan capsule describes the whole change. `$chat` should include these fields b
 | Adoption path | Required when reuse decision is not `not applicable` | How implementation should use the adopted source: install/use directly, wrap, fork, vendor, call API, or use as reference only. |
 | Custom-code boundary | Required for tool-like or research-backed work | What local code may be written, and what functionality must remain supplied by the adopted source. |
 | Custom Build Justification | Required when reuse decision is `build custom` or when local code duplicates candidate functionality | Evidence that viable candidates failed the core constraints; identify any candidate parts still reusable as references. |
-| Execution mode | Yes | `simple-main`, `state-main`, or `delegated-state`, with rationale. |
+| Execution mode | Yes | `simple-main`, `state-main`, or `delegated-state`, with rationale. Delegation and state tracking are the default for non-trivial work. `simple-main` is disallowed when any hard escalation trigger applies: 3+ task capsules, write scope of 3+ files or "unknown, inspect first", branched topology, auth/permission/payment/migration/external-API/deployment/production-data surface, tool-like or research-backed work with a reuse decision, or resumability concerns. Choosing `simple-main` requires stating the affirmative smallness evidence. Prefer `delegated-state` when 2+ tasks have disjoint write scopes and no mutual dependency, or the plan has 5+ tasks; mark independent disjoint-scope tasks as parallelizable. |
 | Plan topology | Yes | `linear` or `branched`, with rationale. |
 | Whole-change acceptance criteria | Yes | User-visible criteria for the full change. |
-| Final verification | Yes | Final commands, manual checks, or document review that prove completion. |
+| Final verification | Yes | Final commands, manual checks, or document review that prove completion. Each whole-change acceptance criterion must map to a concrete command or observable action, so `$work` can turn it into a Verification Ledger row (command + raw output excerpt + verdict). |
 | Risks and open questions | Yes | Include "none known" only after checking. |
 | Task list | Yes | One or more task capsules, ordered by dependency. |
 | Draft `WORK_STATE.md` | Conditional | Include only for `state-main` or `delegated-state`; omit for `simple-main`. |
@@ -73,7 +73,7 @@ A task capsule describes one independently understandable implementation step.
 
 ### `simple-main`
 
-Use for small, low-risk, easily verified work. `$work` must not create `WORK_STATE.md` or spawn child agents.
+Use only for work with affirmative smallness evidence: exactly one task or a tiny set of tightly coupled edits, one or two known files, low risk, simple verification, and no hard escalation trigger. `$work` must not create `WORK_STATE.md` or spawn implementation child agents, but it still runs a read-only Independent Review agent before completion and may escalate the mode in place if the real scope outgrows this classification.
 
 The capsule may be compact, but it still needs purpose, exact work, acceptance criteria, verification, and scoped files. If a minor field is missing and the task is clearly safe, `$work` may infer the smallest safe value and report that inference.
 
@@ -89,9 +89,9 @@ Every task should have a stable task ID, status transitions, dependencies, verif
 
 ### `delegated-state`
 
-Use when tasks are separable enough for child-agent implementation.
+Use when tasks are separable enough for child-agent implementation. This is the preferred mode when 2 or more tasks have disjoint write scopes and no mutual dependency.
 
-Every task must include allowed read scope, allowed write scope, child context, hidden context, non-goals, and the file access request rule. The main agent remains responsible for diff review, verification, and final completion.
+Every task must include allowed read scope, allowed write scope, child context, hidden context, non-goals, and the file access request rule. Tasks with no dependency relationship and fully disjoint write scopes should be marked parallelizable, so `$work` can dispatch them as one parallel child-agent batch. The main agent remains responsible for diff review, verification, and final completion, and verifies each parallel task's result individually.
 
 ## Plan Topology Differences
 
@@ -140,7 +140,10 @@ Each branch point must define:
 - Check the real-world readiness fields before editing. For complex or real-environment-sensitive work, missing readiness conditions, verification levels, user-assisted requests, or delivery truth statements are critical handoff gaps.
 - For tool-like or research-backed work, verify that task capsules implement the stated reuse decision. If a plan says to reuse but the tasks rebuild equivalent functionality, stop as blocked and ask for a corrected handoff.
 - Reject silent custom rebuilds unless the plan includes Custom Build Justification and a clear custom-code boundary.
-- Classify missing execution mode only when the task is small and safe enough to do so.
+- Re-check the hard escalation triggers against the handoff's execution mode at startup and during execution. Escalate the mode in place when a trigger fires; never downgrade without a recorded reason, and never downgrade mid-run without user confirmation.
+- Produce a Verification Ledger in every completion summary: one row per acceptance criterion with the executed command, a raw output excerpt, and a verdict (`pass`, `fail`, `pending-user`, or `not-verified` with reason). A criterion without an output excerpt counts as unverified.
+- End every mode with review by a context that did not write the change: main-agent verification of child work in `delegated-state`, or a read-only Independent Review agent in `simple-main` and `state-main`.
+- Classify missing execution mode using the same trigger rules, defaulting upward when in doubt.
 - For broad tasks with missing critical fields, stop as blocked or ask the user to return to `$chat`.
 - If realistic verification requires user-provided access or data and the handoff did not ask for it, stop before claiming completion and ask for a corrected `$chat` handoff or explicit user confirmation of a simulated-only delivery limit.
 - For branch plans with missing success, failure, rollback, or convergence fields, stop before attempting the branch.
