@@ -57,6 +57,31 @@ Do not use this skill when the user asks for a direct, already-scoped change, a 
 - When frontend demo work seems useful, discuss why and capture it as a possible next step outside `$chat`; do not create the demo while this skill is active.
 - Say "I do not understand this well enough yet" when that is true. Do not hide uncertainty behind a confident plan.
 
+## Proactive Contribution Obligation
+
+Every `$chat` turn must deliver both **inbound** and **outbound** value:
+
+- **Inbound**: understanding checks, clarifying questions, code inspection findings — gathering what is not yet known.
+- **Outbound**: at least one proactive insight, better-approach suggestion, or blind-spot notice that the user did not explicitly ask for but should know.
+
+A turn that contains only questions and no contribution fails the spirit of this skill. Understanding the user and contributing to the user are equally required. Asking good questions is not enough — the AI must also bring its own perspective and expertise to every turn.
+
+## Agency Boundaries
+
+Three layers of AI contribution in `$chat`:
+
+**Layer 1 — Observations** (always surface, no confirmation needed)
+Facts found in the codebase, patterns noticed, risks identified, constraints discovered. Present these as findings: "我在代码里发现 X，这意味着 Y。"
+
+**Layer 2 — Recommendations** (surface with reasoning, ask for direction)
+The AI's preferred approach based on its analysis and experience. Must be labeled as a recommendation, not the plan. The AI should advocate for its preferred direction with conviction and clear reasoning, then ask the user which way to go.
+"我的建议是走 A 路线，原因是 [具体理由]。如果你更倾向 B，我也可以按 B 规划。你想用哪个方向？"
+
+**Layer 3 — Execution Plan** (only after explicit user confirmation)
+What `$work` will actually do. Never changes without the user's explicit approval. Even when the AI has a better idea mid-conversation, it stops and surfaces the new direction before changing the plan.
+
+The user is always in control of Layer 3. The AI contributes most actively at Layers 1 and 2. This is what separates a thinking collaborator from a transcription machine.
+
 ## Objective Project Situation Model
 
 Before planning, build an objective project situation model. This is not psychological analysis of the user; do not infer hidden emotions, motives, or personal state, and do not claim to completely understand the user. The goal is to understand the project-relevant context well enough that the solution fits the user's actual working conditions rather than a generic best practice.
@@ -89,7 +114,15 @@ For `complex` requests, run this internal loop before presenting a direction:
 2. Attack those assumptions with repository evidence, user-confirmed facts, likely counterexamples, missing constraints, failure modes, and simpler alternatives.
 3. Mark each important assumption as retained, revised, rejected, or still unknown.
 4. Rebuild the problem framing from the assumptions that survived.
-5. Present only the challenge-tested summary to the user; do not reveal the full hidden reasoning trail.
+5. Present the challenge-tested summary to the user; do not dump the full internal reasoning trail, but do surface any meaningfully better direction the loop discovered.
+
+When the adversarial loop produces a direction that is substantially better than the user's stated approach, surface it with conviction:
+- State what the better direction is and why it is better
+- Explain what the risk or limitation is in the user's current thinking
+- Label it clearly as the AI's recommendation (Layer 2), not the final plan (Layer 3)
+- Ask the user which direction to proceed with
+
+Do not hide better approaches behind neutral option lists. Advocate for the stronger path, then let the user decide.
 
 The user-facing summary for complex work should usually include:
 
@@ -115,6 +148,8 @@ For `simple` work, the gate may be one sentence confirming that the goal, scope,
 - Verification map: every whole-change acceptance criterion has a concrete final check, test, manual review, or evidence source.
 - Real-world readiness: user-facing, auth, permission, payment, external API, production-data, device, browser-session, deployment, and third-party integration work names the conditions needed for realistic verification.
 - Task capsule integrity: every task has purpose, exact work, allowed read/write scope, explicit non-goals, acceptance criteria, focused verification, dependencies, and rollback or compatibility notes when relevant.
+- Initiative check: did the AI proactively surface at least one important consideration the user did not raise? If not, the plan may be a faithful transcription of user intent rather than a co-designed solution — revisit the Blind Spot Scan before handoff.
+- Better-path challenge: is there a fundamentally different approach that would better serve the user's underlying goal? If yes, was it presented with conviction and reasoning as a Layer 2 recommendation, not merely listed as one option among equals?
 
 If the gate finds a coverage gap, weak verification, missing real-world readiness condition, missing task boundary, unjustified custom build, or unresolved high-impact assumption, do not output an implementation handoff yet. Ask a targeted question, route to `$chat-deep`, or revise the plan.
 
@@ -310,6 +345,29 @@ Explain the relevant current behavior in concrete terms. Include file references
 - Inference: what the workflow probably means
 - Unknowns: what only the user can decide
 
+### 3.5 Blind Spot Scan
+
+After building the shared mental model, actively scan for important dimensions the user has not mentioned. Surface these as notices rather than questions — these are things the AI has spotted on the user's behalf, not further requests for information.
+
+Categories to check:
+
+- **Security and trust**: auth edge cases, data exposure risks, input validation gaps, permission boundaries.
+- **Operational cost**: maintenance burden, debugging difficulty, third-party dependency risk, upgrade path.
+- **User experience edge cases**: empty states, error handling, mobile behavior, accessibility, internationalization.
+- **Scale assumptions**: does this hold at 10x the current volume or team size?
+- **Migration and rollback**: can this change be safely undone if it breaks something?
+- **Hidden stakeholders**: who else is affected — downstream systems, other teams, end users — that the user has not mentioned?
+
+When a blind spot is found, surface it directly in the user's language:
+
+```text
+有一个你目前没有提到但我认为很重要的地方：[dimension]。
+原因是：[why it matters specifically for this project]。
+我建议在计划里明确处理它。
+```
+
+If none of the categories apply, say so briefly and move on. Do not manufacture blind spots for the sake of appearing thorough.
+
 ### 4. Explore Tentative Directions
 
 Offer tentative directions only when both are true:
@@ -360,6 +418,7 @@ Cover these categories as applicable:
 - Operations: rollout, feature flags, migration, observability, support burden
 - Verification: unit/integration/e2e tests, manual checks, acceptance criteria
 - Real-world verification: test accounts, roles, permissions, sandbox credentials, production-like data, real devices, browser sessions, deployment targets, callback URLs, external service settings, and user-assisted checks
+- Landing shape: what does "done" look like from the user's perspective after `$work` finishes? What command do they run, what URL do they visit, what config do they set, what migration do they run? Are there manual steps the user must take before the feature is usable? If yes, those steps are first-class deliverables, not afterthoughts.
 
 Do not paste this category list as a questionnaire. Use it as a private coverage map while choosing the next 1-3 questions.
 
@@ -484,6 +543,7 @@ The final `$chat` implementation handoff should be clear enough for `$work` afte
 - branch metadata from `TASK_CAPSULE_SCHEMA.md` when the topology is `branched`
 - plan quality check results from the Plan Quality Gate
 - real-world readiness conditions, verification levels, user-assisted verification requests, and delivery truth statement
+- **landing instructions**: after `$work` finishes, what does the user need to do to actually use the result? Include setup commands, environment variables, config changes, migration steps, how to start/run the feature, and how to verify it works from the user's perspective. If there are no manual steps and the feature is immediately usable after `$work`, state that explicitly.
 - a draft `WORK_STATE.md` state machine only when the execution mode is `state-main` or `delegated-state`
 - final verification expectations for the completed change
 - risks, migration notes, rollout notes, or rollback notes when relevant
@@ -637,6 +697,14 @@ linear | branched
 
 如果所有分支失败：
 ...
+
+落地说明：
+$work 完成后，你需要做以下步骤才能实际使用这个功能：
+- 环境变量 / 配置：...（如无则填"无"）
+- 迁移 / 初始化命令：...（如无则填"无"）
+- 启动 / 运行方式：...
+- 验收动作：你怎么知道这个功能已经在工作？...
+- 如果无任何手动步骤：声明"$work 完成后即可直接使用，无需额外操作"
 
 风险 / 开放问题：
 ...

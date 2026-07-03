@@ -53,6 +53,37 @@ For real-environment-sensitive work, `$work` also consumes the handoff's real-wo
 - Treat `ready -> assigned -> implementing` as administrative transitions when state is in use. They require a recorded state update but not diff/test verification.
 - Treat `self_check -> main_verify -> done` as verification-gated transitions when state is in use. The main agent must inspect the diff and run or review focused checks before marking a task `done` or activating the next task.
 
+## Delivery Quality Bar
+
+"Complete" means the code is genuinely usable, not merely written. Before `$work` may claim completion, all of the following must hold:
+
+- **Actually executed**: the changed behavior has been run and observed working — run the command, start the app, hit the endpoint, drive the flow. Static checks alone (typecheck, lint, diff reading) never prove usability for code with a runtime surface.
+- **Evidence per criterion**: every acceptance criterion has concrete evidence — command output, test result, or observed behavior. "Should work" and "looks correct" are not evidence.
+- **No placeholders**: no TODO/FIXME left as a substitute for planned work, no stubbed functions pretending to be implemented, no hardcoded demo values where real logic was planned.
+- **Error paths behave**: expected failure cases within the plan's scope — bad input, missing config, empty data — fail gracefully instead of crashing.
+- **Codebase consistency**: naming, structure, and idioms match the surrounding code; no leftover debug prints, commented-out blocks, or unused imports introduced by this change.
+
+If any of these cannot be satisfied, the work is not complete. Report it as blocked or as an explicitly limited delivery with the gap named in the Delivery truth statement — never as done.
+
+## Proactive Blocker Surfacing
+
+If executing the active task reveals that an important assumption from `$chat` or `$chat-deep` is now proven wrong by actual code, runtime behavior, or discovered constraints, stop immediately rather than silently adapting around the conflict.
+
+Surface the conflict before continuing:
+
+```text
+执行过程中发现了一个在规划阶段没有预见到的问题：[X]。
+这影响了 [具体任务或假设]。
+可选方向：
+- A: [option A 和 tradeoff]
+- B: [option B 和 tradeoff]
+请告诉我如何继续，我不会自行决定这个方向。
+```
+
+Do not silently work around the conflict by making a smaller-scope local fix without declaring the scope change. Do not guess which direction the user would prefer. Stop, surface, and wait for direction. Record the conflict and the user's decision in `WORK_STATE.md` when a state file exists.
+
+This rule applies to any assumption that, if wrong, would change the plan's approach, scope, or verification shape — not to minor implementation details within the agreed scope.
+
 ## Git Safety Gate
 
 After confirming the user explicitly invoked `$work`, the first tool action must be checking whether the workspace is inside a git worktree.
@@ -320,16 +351,18 @@ Prefer the smallest disclosure that lets the child finish the active task. Recor
 
 The main agent must verify every task before it is considered complete.
 
-Use the lightest check that proves the task:
+Use the lightest check that proves the task — but "lightest" never means "static only" for code with a runtime surface. If the change affects executable behavior, verification must include actually executing that behavior at least once:
 
 - manual diff review for documentation-only changes
 - unit tests for pure logic
 - integration tests for APIs, persistence, or cross-module behavior
 - e2e/manual browser checks for user-facing workflows
-- typecheck/lint when typed or shared contracts changed
+- typecheck/lint when typed or shared contracts changed — as a supplement to execution, never a substitute
 - security review when auth, permissions, secrets, payments, or user-controlled input changed
 - real-world or user-assisted verification when behavior depends on accounts, roles, permissions, external APIs, production-like data, devices, browser sessions, deployments, callback URLs, or third-party service settings
 - reuse-boundary review when the task adopts an external project, package, API, CLI, MCP server, plugin, fork, or template
+
+Execution evidence rule: for any task that changes runtime behavior, the verification record must show the behavior was exercised — a test that runs the new code path, a command invocation with its output, a server response, or an observed UI state. If execution is genuinely impossible in the current environment, name that as a delivery limitation instead of quietly substituting a weaker check.
 
 Read verification output before claiming success. If a command cannot run, explain why and run the strongest narrower check available. Record the limitation in `WORK_STATE.md` only when a state file exists.
 
@@ -355,16 +388,63 @@ For the main-verification pressure check, inspect the diff and verification evid
 - Did any real-world verification requirement get silently downgraded to a local or simulated check?
 - Are any rejected or unresolved assumptions from `$chat` or `$chat-deep` still relevant to this task?
 
+## Polish Pass
+
+After all tasks pass verification and before the completion summary, run one whole-change polish pass. Task-level verification proves each piece works; the polish pass proves the pieces form a clean, finished whole.
+
+Review the full diff once more with a reviewer's eye:
+
+1. **Cross-task coherence**: do the tasks fit together — consistent naming across files, no duplicated logic introduced by separate tasks, no integration seams where two tasks meet but were never exercised together? Run the end-to-end flow once across the whole change, not only per-task checks.
+2. **Cleanup**: remove debug output, dead code, unused imports, stray files, and commented-out experiments introduced during implementation.
+3. **Edge sweep**: walk the main user flow once and deliberately try the obvious wrong inputs and empty states within scope. Fix what breaks.
+4. **Reading test**: would a maintainer reading this diff cold understand it without the conversation context? If a change needs the chat history to make sense, improve the code or add the one comment that carries the constraint.
+
+Fix small issues found here directly — polish is part of the work, not new scope. If the polish pass reveals a structural problem that requires changing the approach, that is a Proactive Blocker Surfacing case: stop and surface it instead of silently reworking.
+
+The polish pass is mandatory for every execution mode. For `simple-main` it may take one minute; for larger modes it must cover the whole change surface.
+
 ## Completion
 
 When all tasks are complete:
 
 - run the final whole-change verification sweep identified at startup
+- run the Polish Pass and confirm the Delivery Quality Bar holds for the whole change
 - update `WORK_STATE.md` status to `complete` only if a state file exists for this run
 - summarize changed files
 - summarize execution mode and whether a child agent was used
 - summarize plan topology and, for branched plans, which branch was selected or why all branches failed
-- summarize final verification result
+- summarize final verification result with execution evidence: what was actually run and what was observed, not just which checks were selected
 - summarize real-world verification result and the Delivery truth statement
 - note remaining risks, skipped checks, or deferred items
 - confirm that every planned task passed verification
+- produce a **Landing Checklist** as the final section of the completion summary
+
+### Landing Checklist
+
+The Landing Checklist answers one question: "What does the user need to do right now to actually use what was just built?"
+
+Include each of the following, or explicitly state "none" for items that do not apply:
+
+```text
+落地清单
+
+环境变量 / 配置变更：
+  - （例：在 .env 里加 FEATURE_FLAG=true）或 无
+
+迁移 / 初始化命令：
+  - （例：npm run db:migrate）或 无
+
+启动 / 重启步骤：
+  - （例：重启 dev server：npm run dev）或 无需重启
+
+验收动作：
+  - 怎么确认这个功能在工作？（例：打开 /settings 页面，应该看到 X）
+
+已知限制：
+  - 还有哪些条件没有被验证（环境差异、真实账号、生产数据等）
+
+结论：
+  "$work 完成后即可直接使用" 或 "需要完成以上步骤后方可使用"
+```
+
+Do not skip the Landing Checklist for any execution mode. For `simple-main`, it may be short. For `state-main` or `delegated-state`, it must cover the full change surface.

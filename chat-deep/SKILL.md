@@ -141,6 +141,13 @@ Start by restating the user's initial request, the new capability or workflow th
 
 Run a focused, multi-round intake interview before proposing a research plan. Ask several small batches of high-value questions, usually 3-6 questions per round, and continue until the problem framing and objective project situation model are stable enough that the eventual research plan is likely to answer the user's actual need rather than a guessed version of it. Prefer concrete questions over broad prompts.
 
+**Hypothesis-driven interviewing**: prefer presenting a concrete hypothesis over asking an open-ended question. A hypothesis shows the AI is reasoning, not just listening, and invites targeted correction rather than vague answers. It also surfaces hidden assumptions faster.
+
+Instead of asking: "这个功能的目标用户是谁？"
+Prefer stating: "我猜测这主要是给管理员用的，而不是普通用户。如果这个判断是对的，那 [X] 就是关键约束；如果不对，我需要重新考虑 [Y]。是这样吗？"
+
+Each hypothesis should name what the AI currently believes, what changes if the belief is wrong, and what the user needs to confirm or correct. When the user corrects a hypothesis, summarize what changed before moving to the next round. Do not cycle through the same assumption twice without a written reason.
+
 The situation model is not psychological analysis of the user. Do not infer hidden emotions, motives, or personal state, and do not claim to completely understand the user. Focus on project-relevant context that changes the right research question, candidate evaluation criteria, or implementation handoff. A small amount of empathy is fine when it helps the user express context, but the interview should remain objective and decision-focused.
 
 The interview should uncover:
