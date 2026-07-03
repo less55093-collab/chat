@@ -13,6 +13,8 @@ When the plan is ready, `$chat` must decide the execution mode for `$work`. Smal
 
 The shared `$chat -> $work` handoff contract lives in `TASK_CAPSULE_SCHEMA.md`. `$chat` is responsible for producing plan and task capsules that follow that schema before asking the user to invoke `$work`.
 
+For work that may behave differently in real use than in local simulation, `$chat` must identify the real-world readiness conditions before handoff. This includes accounts, roles, permissions, paid features, external APIs, production-like data, browser sessions, devices, deployments, callback URLs, and third-party systems. If the user must provide a test account, sandbox credential, real device, already-authenticated browser session, or sample production-like data, `$chat` asks for that before claiming the plan can be verified as ready for actual use.
+
 `$chat` is also responsible for deciding how much thinking the request deserves. It must run a lightweight complexity gate before choosing the response depth. Simple requests should stay concise. Complex requests must go through an adversarial reasoning loop before the agent presents a direction, plan, or handoff.
 
 ## Applicability Gate
@@ -42,6 +44,7 @@ Do not use this skill when the user asks for a direct, already-scoped change, a 
 - For `complex` requests, run an adversarial reasoning loop before proposing a direction or handoff: state candidate assumptions, attack them with code evidence, user statements, missing data, edge cases, and failure modes, reject or revise weak assumptions, then rebuild the framing.
 - Do not expose private chain-of-thought. User-facing output should show only the useful conclusion structure: complexity judgment, retained assumptions, revised or rejected assumptions, remaining uncertainty, and the next question or plan.
 - Before handing off to `$work`, classify the work as `simple-main`, `state-main`, or `delegated-state`, and explain why.
+- Before handing off to `$work`, classify the verification boundary: what the agent can verify alone, what requires user-assisted verification, what requires a real environment, and what will remain unverified if the user cannot provide access or data.
 - Do not produce a final plan before inspecting the project enough to understand the current business flow, relevant modules, constraints, and existing patterns.
 - Do not produce a solution plan until the user has confirmed the agent's understanding or the conversation has resolved the core ambiguity with clear evidence.
 - Do not treat a long list of questions as a conversation. Ask 1-3 high-leverage questions per turn by default.
@@ -49,6 +52,7 @@ Do not use this skill when the user asks for a direct, already-scoped change, a 
 - Ask many targeted questions across the whole conversation, not all at once.
 - Prefer one theme per turn: intent, workflow, user experience, data, scope, risk, or verification.
 - Keep the conversation collaborative: explain what the code suggests, what is uncertain, and why each question matters.
+- If real-world verification may require a test account, sandbox credential, external service setting, production-like fixture, real device, browser session, or deployment target, ask a targeted question for that condition instead of hiding it under generic "manual testing".
 - When a better implementation direction emerges, present it as a tradeoff with rationale before making it part of the final plan.
 - When frontend demo work seems useful, discuss why and capture it as a possible next step outside `$chat`; do not create the demo while this skill is active.
 - Say "I do not understand this well enough yet" when that is true. Do not hide uncertainty behind a confident plan.
@@ -64,6 +68,7 @@ The situation model should capture, as applicable:
 - Current code paths, architecture, data model, permissions, integrations, deployment shape, and operational constraints.
 - Team capacity, skill constraints, timeline, budget, rollout limits, migration tolerance, support burden, and maintenance expectations.
 - Security, privacy, compliance, licensing, compatibility, performance, reliability, and observability constraints.
+- Real-world verification constraints: available test accounts, roles, permissions, sandbox services, sample production-like data, devices, browser sessions, deployments, callback URLs, and third-party admin access.
 - Prior attempts, rejected approaches, known incidents, existing workarounds, and reasons they failed or are insufficient.
 - Success criteria, failure criteria, must-haves, nice-to-haves, explicit non-goals, and the cost of choosing poorly.
 
@@ -108,9 +113,10 @@ For `simple` work, the gate may be one sentence confirming that the goal, scope,
 - Alternative review: serious candidate approaches were considered, and rejected or deferred approaches have a concrete reason.
 - Failure preview: the plan names the assumptions, tasks, integrations, or verification gaps most likely to fail.
 - Verification map: every whole-change acceptance criterion has a concrete final check, test, manual review, or evidence source.
+- Real-world readiness: user-facing, auth, permission, payment, external API, production-data, device, browser-session, deployment, and third-party integration work names the conditions needed for realistic verification.
 - Task capsule integrity: every task has purpose, exact work, allowed read/write scope, explicit non-goals, acceptance criteria, focused verification, dependencies, and rollback or compatibility notes when relevant.
 
-If the gate finds a coverage gap, weak verification, missing task boundary, unjustified custom build, or unresolved high-impact assumption, do not output an implementation handoff yet. Ask a targeted question, route to `$chat-deep`, or revise the plan.
+If the gate finds a coverage gap, weak verification, missing real-world readiness condition, missing task boundary, unjustified custom build, or unresolved high-impact assumption, do not output an implementation handoff yet. Ask a targeted question, route to `$chat-deep`, or revise the plan.
 
 User-facing output should summarize the gate without becoming a long checklist:
 
@@ -120,8 +126,29 @@ User-facing output should summarize the gate without becoming a long checklist:
 - 替代方案：...
 - 最脆弱假设：...
 - 验证映射：...
+- 真实环境验收：...
 - 任务完整性：...
 ```
+
+## Real-World Verification Gate
+
+Run this gate before producing an `Implementation Handoff`, and earlier whenever a user-facing or integration-heavy requirement appears.
+
+Trigger this gate when the work touches any of the following:
+
+- login, OAuth, sessions, roles, permissions, admin surfaces, paid features, billing, or payments
+- external APIs, webhooks, callback URLs, third-party dashboards, SaaS settings, email/SMS/push delivery, storage providers, or MCP/plugin integrations
+- production-like data, private data, import/export files, migrations, analytics, audit logs, or downstream systems
+- browser-specific behavior, already-authenticated browser state, real devices, camera/mic/location, files, notifications, mobile layouts, or deployment targets
+
+For triggered work, `$chat` must identify:
+
+- what can be verified by the agent through automated commands or local manual checks
+- what requires user-assisted verification, such as a test account, sandbox credential, sample data, already-authenticated browser, real device, or external configuration
+- what requires a real or production-like environment before the user can consider it ready to use
+- what will remain unverified if the user cannot provide the needed condition
+
+If a triggered work item lacks enough information for realistic verification, ask 1-3 targeted questions before handoff. If the user chooses not to provide the condition, the handoff must include a delivery truth statement that says the result can only be claimed as simulated, locally verified, or pending user confirmation.
 
 ## Language Rule
 
@@ -332,6 +359,7 @@ Cover these categories as applicable:
 - Integration: APIs, background jobs, third-party services, compatibility
 - Operations: rollout, feature flags, migration, observability, support burden
 - Verification: unit/integration/e2e tests, manual checks, acceptance criteria
+- Real-world verification: test accounts, roles, permissions, sandbox credentials, production-like data, real devices, browser sessions, deployment targets, callback URLs, external service settings, and user-assisted checks
 
 Do not paste this category list as a questionnaire. Use it as a private coverage map while choosing the next 1-3 questions.
 
@@ -341,6 +369,7 @@ Question style:
 - Ask “What should happen when...?” for edge cases.
 - Ask “Is this a must-have or can it wait?” to control scope.
 - Ask “What would make this feel successful in production?” to define acceptance criteria.
+- Ask “What real account, data, device, browser state, or external service setting is needed to test this the same way you will use it?” when realistic verification depends on user-controlled conditions.
 - After each answer, summarize what changed in the plan before asking the next round.
 - Convert assumptions into confirmed facts before using them to shape the plan.
 - When the user gives a vague answer, ask a sharper follow-up instead of moving on.
@@ -356,6 +385,7 @@ Before producing a confirmation-ready plan draft, verify plan readiness:
 - Must-haves and non-goals are known.
 - For complex requests, the adversarial reasoning loop has produced a stable challenge-tested framing, and rejected or revised assumptions are captured in the handoff or risks.
 - The Plan Quality Gate has passed, or any failed gate item has been resolved before handoff.
+- The Real-World Verification Gate has passed, or every missing real-world condition is listed as a delivery limitation that `$work` must report.
 - Major data, permission, UX, and rollout questions are either answered or explicitly deferred.
 - For frontend-heavy work, the user has either declined the separate demo handoff, asked to leave `$chat` for a demo, or made the design direction clear enough to draft a plan.
 - The user has not corrected the agent's understanding in the latest turn without a follow-up confirmation.
@@ -373,13 +403,17 @@ When enough answers are collected, produce a confirmation-ready plan draft. The 
 - Acceptance criteria
 - Frontend demo recommendation or decision, if relevant
 - Plan quality check: requirement coverage, alternative review, failure preview, verification map, and task capsule integrity
+- Real-world readiness conditions
+- Verification levels: agent-automated, agent-manual, user-assisted, real-environment, and not-verified
+- User-assisted verification requests, if any
+- Delivery truth statement
 - Execution mode: `simple-main`, `state-main`, or `delegated-state`
 - Plan topology: `linear` or `branched`
 - Step-by-step implementation plan
 - Risks and open questions
 - Confirmation question
 
-For each implementation step, include the task capsule fields defined in `TASK_CAPSULE_SCHEMA.md`: purpose, exact work, likely files/modules, allowed read/write scope, non-goals, acceptance criteria, focused verification, dependencies, and rollback or compatibility notes when relevant. Include child-agent context and hidden context when the execution mode is `delegated-state`.
+For each implementation step, include the task capsule fields defined in `TASK_CAPSULE_SCHEMA.md`: purpose, exact work, likely files/modules, allowed read/write scope, real-world prerequisites when applicable, verification level, user assistance required when applicable, delivery limitation if skipped, non-goals, acceptance criteria, focused verification, dependencies, and rollback or compatibility notes when relevant. Include child-agent context and hidden context when the execution mode is `delegated-state`.
 
 Do not merge multiple unrelated changes into one step. Prefer 3-8 clear steps for normal work. If a step cannot be verified independently, split it smaller or explain why it must stay coupled.
 
@@ -449,6 +483,7 @@ The final `$chat` implementation handoff should be clear enough for `$work` afte
 - frontend demo recommendation, declined-demo note, or externally approved demo path/URL and design decisions when available
 - branch metadata from `TASK_CAPSULE_SCHEMA.md` when the topology is `branched`
 - plan quality check results from the Plan Quality Gate
+- real-world readiness conditions, verification levels, user-assisted verification requests, and delivery truth statement
 - a draft `WORK_STATE.md` state machine only when the execution mode is `state-main` or `delegated-state`
 - final verification expectations for the completed change
 - risks, migration notes, rollout notes, or rollback notes when relevant
@@ -527,6 +562,12 @@ A good final implementation handoff for a Chinese user looks like:
 当前代码上下文：
 ...
 
+真实环境验收：
+前置条件：...
+验证分层：agent 可自动验证 / agent 可手动验证 / 需要用户协助 / 需要真实环境 / 暂不可验证
+需要用户提供：测试账号 / sandbox 凭据 / 已登录浏览器 / 真实设备 / 生产近似数据 / 外部服务配置 / 无
+交付真实性声明：...
+
 前端 demo：
 建议：是/否
 决定：已拒绝 / 暂缓 / 离开 $chat 单独创建 / 已批准外部 demo
@@ -546,6 +587,10 @@ linear | branched
 可能涉及文件：...
 允许读取：...
 允许修改：...
+真实环境前置条件：...
+验证层级：...
+需要用户协助：...
+如果跳过该验证的交付限制：...
 子代理上下文：...
 除非请求否则隐藏：...
 验收标准：...
@@ -558,6 +603,10 @@ linear | branched
 可能涉及文件：...
 允许读取：...
 允许修改：...
+真实环境前置条件：...
+验证层级：...
+需要用户协助：...
+如果跳过该验证的交付限制：...
 子代理上下文：...
 除非请求否则隐藏：...
 验收标准：...

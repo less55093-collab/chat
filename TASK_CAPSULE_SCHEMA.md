@@ -9,6 +9,7 @@ This document defines the shared handoff contract between `$chat` and `$work`.
 - Keep `$chat -> $work` handoffs complete, testable, and low-ambiguity.
 - Prevent `$chat` and `$work` from drifting into different definitions of a "ready" task.
 - Make missing implementation boundaries visible before workspace edits start.
+- Make real-world readiness, user-assisted verification, and unverified delivery limits visible before implementation starts.
 - Give future validation tools a stable set of fields to check.
 
 ## Plan Capsule
@@ -23,6 +24,10 @@ A plan capsule describes the whole change. `$chat` should include these fields b
 | Non-goals | Yes | Explicitly excluded behavior, files, workflows, or quality bars. |
 | Deferred decisions | When applicable | Decisions intentionally left outside this work. |
 | Plan quality check | Yes | Requirement coverage, alternative review, failure preview, verification map, and task capsule integrity. May be compact for `simple-main`; must be explicit for complex, stateful, branched, tool-like, or research-backed work. |
+| Real-world readiness conditions | Required for complex, user-facing workflow, auth, permission, payment, external API, production-data, device, browser-session, deployment, or third-party integration work | Accounts, roles, permissions, data, environment variables, API keys, sandbox or test credentials, devices, browser state, callback URLs, external services, deployment targets, or production-like conditions needed to prove the work is ready for actual use. Use `not applicable` only with rationale. |
+| Verification levels | Yes | Separate `agent-automated`, `agent-manual`, `user-assisted`, `real-environment`, and `not-verified` checks. Each acceptance criterion should map to at least one level, and every `not-verified` item needs a reason. |
+| User-assisted verification requests | When applicable | Exact information, access, test account, sandbox credential, already-logged-in browser session, sample data, device, or external configuration the user must provide before the work can be claimed ready for real use. Prefer sandbox or least-privilege access; do not ask for production secrets when a safer substitute can prove the behavior. |
+| Delivery truth statement | Yes | What `$work` may truthfully claim after planned verification, and what must be reported as unverified, simulated-only, or requiring user confirmation before production use. |
 | Reuse decision | Required for tool-like or research-backed work | `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, `API integration`, `reference-only`, `build custom`, or `not applicable`, with rationale. |
 | Adopted source | Required when reuse decision is not `not applicable` | Exact project, package, API, CLI, MCP server, plugin, template, fork, or `none`. Include URL or local path when known. |
 | Adoption path | Required when reuse decision is not `not applicable` | How implementation should use the adopted source: install/use directly, wrap, fork, vendor, call API, or use as reference only. |
@@ -51,6 +56,10 @@ A task capsule describes one independently understandable implementation step.
 | Likely files/modules | Yes | Expected files or directories. Use "unknown, inspect first" only when discovery cannot know. |
 | Allowed read scope | Yes | Files, directories, or repository areas the task may inspect. |
 | Allowed write scope | Yes | Files, directories, or generated artifacts the task may modify. Use "none" for read-only or verification tasks. |
+| Real-world prerequisites | Required when the task touches user-facing workflows, auth, permissions, payments, external APIs, production-like data, browser sessions, devices, deployment, or third-party services | Task-level accounts, roles, test data, sandbox keys, environment variables, browser state, device requirements, external service setup, or deployment conditions needed for realistic verification. Use `not applicable` only with rationale. |
+| Verification level | Yes | The strongest level this task can prove: `agent-automated`, `agent-manual`, `user-assisted`, `real-environment`, or `not-verifiable`. If the strongest level is below real usage, explain the gap. |
+| User assistance required | When applicable | The exact user action or information needed to complete realistic verification, such as providing a test account, confirming an OAuth app setting, using an already-authenticated browser, supplying sample production-like data, or checking behavior on a real device. |
+| Delivery limitation if skipped | When applicable | What `$work` must say if user-assisted or real-environment verification cannot be completed. This prevents claiming ready-to-use delivery when only simulated checks passed. |
 | Context for child agent | Required for `delegated-state` | Information the child needs to complete only this task. Optional for main-agent modes. |
 | Hidden unless requested | Required for `delegated-state` | Context the child should not need unless it requests more access. Optional otherwise. |
 | Explicit non-goals | Yes | Prevents scope creep inside the task. |
@@ -67,6 +76,8 @@ A task capsule describes one independently understandable implementation step.
 Use for small, low-risk, easily verified work. `$work` must not create `WORK_STATE.md` or spawn child agents.
 
 The capsule may be compact, but it still needs purpose, exact work, acceptance criteria, verification, and scoped files. If a minor field is missing and the task is clearly safe, `$work` may infer the smallest safe value and report that inference.
+
+Real-world readiness fields are not required for truly local, low-risk, non-user-facing edits when the plan explicitly marks them `not applicable` with rationale. If a simple task still touches auth, permissions, payments, external services, production-like data, browser sessions, devices, or deployment, those fields are not minor and must be present.
 
 For tool-like or research-backed `simple-main` work, reuse fields are not minor. If the plan mentions reusable candidates or a reuse decision, `$work` must have enough reuse source, adoption action, and custom-code boundary detail to avoid rebuilding equivalent functionality.
 
@@ -111,8 +122,10 @@ Each branch point must define:
 
 - Inspect enough context before drafting capsules.
 - Ask targeted questions until the problem, scope, and acceptance criteria are clear enough.
+- Run the Real-World Verification Gate before handoff. If the work may depend on a real account, role, permission, paid feature, external API, production-like data, device, browser session, deployment target, callback URL, or third-party system, ask the user for the needed test condition or record the exact delivery limitation.
 - Run the Plan Quality Gate before handoff. If coverage, alternatives, failure preview, verification, or task boundaries are weak, revise the plan or keep asking questions.
 - Produce capsules that match this schema before handing off to `$work`.
+- Map each whole-change acceptance criterion to a verification level. Do not let a simulated unit test stand in for a real-environment check unless the plan explicitly says the real behavior remains unverified.
 - For tool-like or research-backed work, carry reuse decisions into both the plan capsule and each relevant task capsule.
 - If recommending `build custom`, include a concrete Custom Build Justification instead of relying on generic preference or convenience.
 - Include a draft `WORK_STATE.md` only for `state-main` or `delegated-state`.
@@ -124,10 +137,12 @@ Each branch point must define:
 - Confirm explicit `$work` invocation before editing.
 - Consume the confirmed capsules instead of inventing a new plan.
 - Check the plan quality fields before editing. For complex, stateful, branched, tool-like, or research-backed work, missing or obviously weak plan quality checks are critical handoff gaps.
+- Check the real-world readiness fields before editing. For complex or real-environment-sensitive work, missing readiness conditions, verification levels, user-assisted requests, or delivery truth statements are critical handoff gaps.
 - For tool-like or research-backed work, verify that task capsules implement the stated reuse decision. If a plan says to reuse but the tasks rebuild equivalent functionality, stop as blocked and ask for a corrected handoff.
 - Reject silent custom rebuilds unless the plan includes Custom Build Justification and a clear custom-code boundary.
 - Classify missing execution mode only when the task is small and safe enough to do so.
 - For broad tasks with missing critical fields, stop as blocked or ask the user to return to `$chat`.
+- If realistic verification requires user-provided access or data and the handoff did not ask for it, stop before claiming completion and ask for a corrected `$chat` handoff or explicit user confirmation of a simulated-only delivery limit.
 - For branch plans with missing success, failure, rollback, or convergence fields, stop before attempting the branch.
 - Preserve user changes and verify each task before moving on.
 
@@ -141,6 +156,10 @@ Goals:
 Non-goals:
 Deferred decisions:
 Plan quality check:
+Real-world readiness conditions:
+Verification levels:
+User-assisted verification requests:
+Delivery truth statement:
 Execution mode:
 Plan topology:
 Whole-change acceptance criteria:
@@ -162,6 +181,10 @@ Custom-code boundary:
 Likely files/modules:
 Allowed read scope:
 Allowed write scope:
+Real-world prerequisites:
+Verification level:
+User assistance required:
+Delivery limitation if skipped:
 Context for child agent:
 Hidden unless requested:
 Explicit non-goals:

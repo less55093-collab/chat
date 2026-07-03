@@ -24,14 +24,18 @@ Plan topologies:
 
 The shared `$chat -> $work` handoff contract lives in root `TASK_CAPSULE_SCHEMA.md`. `$work` consumes plan and task capsules from that schema; it does not redefine the interface or silently expand the plan.
 
+For real-environment-sensitive work, `$work` also consumes the handoff's real-world readiness fields. It must distinguish checks the agent can run alone from user-assisted checks, real-environment checks, and simulated-only or not-verified gaps. `$work` must not claim ready-to-use delivery when the plan only supports local or simulated verification.
+
 ## Operating Contract
 
 - Run only after the user explicitly invokes `$work`.
 - Require a confirmed plan or task capsule from `$chat`, following `TASK_CAPSULE_SCHEMA.md` when available and including execution mode when available.
 - Require a plan quality check from `$chat` for complex, stateful, branched, tool-like, or research-backed work. If it is missing or obviously weak, stop before editing and ask for a corrected `$chat` or `$chat-deep` handoff.
+- Require real-world readiness fields for complex, user-facing workflow, auth, permission, payment, external API, production-data, device, browser-session, deployment, or third-party integration work. Missing readiness conditions, verification levels, user-assisted verification requests, or Delivery truth statement are critical handoff gaps.
 - For tool-like or research-backed work, require reuse fields from `TASK_CAPSULE_SCHEMA.md`: reuse decision, adopted source, adoption path, custom-code boundary, and Custom Build Justification when custom work duplicates candidate functionality.
 - If the plan says `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, or `API integration`, do not rewrite the adopted source's core capability locally. Local code should stay inside the stated glue, adapter, configuration, tests, UX integration, or extension boundary.
 - If the task capsules rebuild functionality that the adopted source is meant to provide, stop as blocked and ask for a corrected `$chat-deep` or `$chat` handoff.
+- If realistic verification requires user-provided access, data, device state, browser session, deployment target, or external service configuration that was not collected in `$chat`, stop as blocked before editing or before claiming completion. Ask for a corrected handoff or explicit confirmation that delivery will be simulated-only or pending user verification.
 - If execution mode is missing, make the smallest safe classification before editing: use `simple-main` for small low-risk work, and use `state-main` or `delegated-state` only when the task actually benefits from state or child-agent delegation.
 - Do not create `WORK_STATE.md` for `simple-main`.
 - Create or update root `WORK_STATE.md` only for `state-main` or `delegated-state`.
@@ -71,14 +75,16 @@ Before editing implementation files:
 5. Identify plan topology: `linear` or `branched`. If missing, treat the plan as `linear` unless it explicitly describes fallback branches.
 6. Confirm the plan and active task contain the required capsule fields from `TASK_CAPSULE_SCHEMA.md`.
 7. For complex, stateful, branched, tool-like, or research-backed work, confirm the plan quality check covers requirement coverage, alternative review, failure preview, verification map, and task capsule integrity.
-8. For tool-like or research-backed work, confirm reuse decision, adopted source, adoption path, custom-code boundary, and any Custom Build Justification required by `TASK_CAPSULE_SCHEMA.md`.
-9. Compare the reuse decision against the active task's exact work. If the task asks for a local rebuild of adopted-source functionality without explicit justification, stop before editing.
-10. For a branched plan, confirm each branch has the branch metadata required by `TASK_CAPSULE_SCHEMA.md`, including success criteria, failure criteria, branch-local write scope, rollback boundary, and convergence point.
-11. Inspect relevant diffs so user-owned changes are preserved.
-12. Run the implementation pressure test and decide what focused verification would falsify the riskiest assumption.
-13. For `state-main` and `delegated-state`, create or refresh root `WORK_STATE.md` with task IDs, branch topology when relevant, statuses, state rules, active task, file-access log, and transition log.
-14. For `simple-main`, skip `WORK_STATE.md` and proceed with a compact main-agent execution loop.
-15. Identify the final whole-change verification commands or manual checks.
+8. For complex or real-environment-sensitive work, confirm real-world readiness conditions, verification levels, user-assisted verification requests, and Delivery truth statement. If they are missing, stop as blocked and ask for a corrected `$chat` handoff.
+9. For the active task, confirm real-world prerequisites, verification level, user assistance required, and delivery limitation if skipped whenever the task touches auth, permissions, payments, external APIs, production-like data, browser sessions, devices, deployment, or third-party services.
+10. For tool-like or research-backed work, confirm reuse decision, adopted source, adoption path, custom-code boundary, and any Custom Build Justification required by `TASK_CAPSULE_SCHEMA.md`.
+11. Compare the reuse decision against the active task's exact work. If the task asks for a local rebuild of adopted-source functionality without explicit justification, stop before editing.
+12. For a branched plan, confirm each branch has the branch metadata required by `TASK_CAPSULE_SCHEMA.md`, including success criteria, failure criteria, branch-local write scope, rollback boundary, and convergence point.
+13. Inspect relevant diffs so user-owned changes are preserved.
+14. Run the implementation pressure test and decide what focused verification would falsify the riskiest assumption, including any real-world verification gap.
+15. For `state-main` and `delegated-state`, create or refresh root `WORK_STATE.md` with task IDs, branch topology when relevant, statuses, state rules, active task, file-access log, and transition log.
+16. For `simple-main`, skip `WORK_STATE.md` and proceed with a compact main-agent execution loop.
+17. Identify the final whole-change verification commands, user-assisted checks, real-environment checks, and any simulated-only delivery limits.
 
 If critical task boundaries are missing, do not improvise a large implementation. Ask the user to return to `$chat` or provide the missing task details.
 
@@ -156,6 +162,8 @@ For `simple-main`, `$work` may infer a missing minor field only when the task is
 For tool-like or research-backed work, reuse fields are critical fields. Missing reuse decision, adopted source, adoption path, task reuse source, adoption action, or custom-code boundary blocks execution until supplied. Missing Custom Build Justification blocks execution when the plan asks for custom code that overlaps candidate or adopted-source functionality.
 
 For `state-main` and `delegated-state`, missing critical fields block execution until they are supplied. Critical fields include task ID, purpose, exact work, allowed read/write scope, non-goals, acceptance criteria, focused verification, dependencies, plan quality check, reuse fields when applicable, and rollback or compatibility notes when relevant.
+
+For complex or real-environment-sensitive work, real-world readiness fields are also critical. Missing real-world readiness conditions, verification levels, user-assisted verification requests, Delivery truth statement, task real-world prerequisites, verification level, user assistance required, or delivery limitation if skipped blocks execution until supplied or explicitly downgraded by the user.
 
 For `delegated-state`, child-agent context, hidden context, and the file access rule are required before assignment.
 
@@ -320,9 +328,16 @@ Use the lightest check that proves the task:
 - e2e/manual browser checks for user-facing workflows
 - typecheck/lint when typed or shared contracts changed
 - security review when auth, permissions, secrets, payments, or user-controlled input changed
+- real-world or user-assisted verification when behavior depends on accounts, roles, permissions, external APIs, production-like data, devices, browser sessions, deployments, callback URLs, or third-party service settings
 - reuse-boundary review when the task adopts an external project, package, API, CLI, MCP server, plugin, fork, or template
 
 Read verification output before claiming success. If a command cannot run, explain why and run the strongest narrower check available. Record the limitation in `WORK_STATE.md` only when a state file exists.
+
+For real-world verification review, inspect the handoff and final evidence and confirm:
+
+- Agent-run checks, user-assisted checks, real-environment checks, and not-verified items are separated.
+- Any needed test account, sandbox credential, browser session, real device, production-like data, deployment target, callback URL, or external service configuration was either provided and tested or explicitly listed as not verified.
+- The final summary's Delivery truth statement matches the evidence. Do not say the feature is ready for actual use if only local, mocked, or simulated checks passed.
 
 For reuse-boundary review, inspect the diff and confirm:
 
@@ -337,6 +352,7 @@ For the main-verification pressure check, inspect the diff and verification evid
 - Did the change stay inside the active task's allowed write scope and non-goals?
 - Did it preserve user-owned changes and avoid broad rollback assumptions?
 - Did verification exercise the riskiest behavior rather than only the easiest path?
+- Did any real-world verification requirement get silently downgraded to a local or simulated check?
 - Are any rejected or unresolved assumptions from `$chat` or `$chat-deep` still relevant to this task?
 
 ## Completion
@@ -349,5 +365,6 @@ When all tasks are complete:
 - summarize execution mode and whether a child agent was used
 - summarize plan topology and, for branched plans, which branch was selected or why all branches failed
 - summarize final verification result
+- summarize real-world verification result and the Delivery truth statement
 - note remaining risks, skipped checks, or deferred items
 - confirm that every planned task passed verification
