@@ -28,6 +28,7 @@ A plan capsule describes the whole change. `$chat` should include these fields b
 | Verification levels | Yes | Separate `agent-automated`, `agent-manual`, `user-assisted`, `real-environment`, and `not-verified` checks. Each acceptance criterion should map to at least one level, and every `not-verified` item needs a reason. |
 | User-assisted verification requests | When applicable | Exact information, access, test account, sandbox credential, already-logged-in browser session, sample data, device, or external configuration the user must provide before the work can be claimed ready for real use. Prefer sandbox or least-privilege access; do not ask for production secrets when a safer substitute can prove the behavior. |
 | Delivery truth statement | Yes | What `$work` may truthfully claim after planned verification, and what must be reported as unverified, simulated-only, or requiring user confirmation before production use. |
+| Post-work process handling | Yes | Whether `$work` should leave any long-running local process running after completion for direct user inspection. Use `none` when not applicable. If a dev server, preview server, watcher, tunnel, or local app is needed for verification or inspection, default to keeping it running and require `$work` to report URL, port, PID, or session details. Stop it only when the user or plan explicitly says to stop it, or when leaving it alive would be unsafe, costly, resource-heavy, or noisy. |
 | Reuse decision | Required for tool-like or research-backed work | `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, `API integration`, `reference-only`, `build custom`, or `not applicable`, with rationale. |
 | Adopted source | Required when reuse decision is not `not applicable` | Exact project, package, API, CLI, MCP server, plugin, template, fork, or `none`. Include URL or local path when known. |
 | Adoption path | Required when reuse decision is not `not applicable` | How implementation should use the adopted source: install/use directly, wrap, fork, vendor, call API, or use as reference only. |
@@ -126,6 +127,7 @@ Each branch point must define:
 - Run the Plan Quality Gate before handoff. If coverage, alternatives, failure preview, verification, or task boundaries are weak, revise the plan or keep asking questions.
 - Produce capsules that match this schema before handing off to `$work`.
 - Map each whole-change acceptance criterion to a verification level. Do not let a simulated unit test stand in for a real-environment check unless the plan explicitly says the real behavior remains unverified.
+- Specify post-work process handling in the plan capsule. If user inspection benefits from a still-running dev server, preview, watcher, tunnel, or local app, default to asking `$work` to keep it running and report how the user can inspect it.
 - For tool-like or research-backed work, carry reuse decisions into both the plan capsule and each relevant task capsule.
 - If recommending `build custom`, include a concrete Custom Build Justification instead of relying on generic preference or convenience.
 - Include a draft `WORK_STATE.md` only for `state-main` or `delegated-state`.
@@ -143,6 +145,7 @@ Each branch point must define:
 - Classify missing execution mode only when the task is small and safe enough to do so.
 - For broad tasks with missing critical fields, stop as blocked or ask the user to return to `$chat`.
 - If realistic verification requires user-provided access or data and the handoff did not ask for it, stop before claiming completion and ask for a corrected `$chat` handoff or explicit user confirmation of a simulated-only delivery limit.
+- Honor the plan capsule's post-work process handling. If a long-running local process is needed for user inspection and no explicit handling is provided, default to leaving it running and report the URL, port, PID, or session details; if it cannot be left running, explain why and provide the restart command.
 - For branch plans with missing success, failure, rollback, or convergence fields, stop before attempting the branch.
 - Preserve user changes and verify each task before moving on.
 
@@ -160,6 +163,7 @@ Real-world readiness conditions:
 Verification levels:
 User-assisted verification requests:
 Delivery truth statement:
+Post-work process handling:
 Execution mode:
 Plan topology:
 Whole-change acceptance criteria:

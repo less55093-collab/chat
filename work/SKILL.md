@@ -50,6 +50,7 @@ For real-environment-sensitive work, `$work` also consumes the handoff's real-wo
 - Do not let a child agent approve its own work. The main agent must verify the diff and run or inspect the relevant checks.
 - Before editing, run an implementation pressure test: identify the task's most fragile assumptions, the evidence that would prove them false, and the focused verification that should catch those failures.
 - Before marking a task complete, run a main-verification pressure check: inspect whether the diff violates task scope, reuse boundaries, user-change preservation, rollback assumptions, or the planned verification evidence.
+- If `$work` starts a long-running local process for verification or direct user inspection, such as a dev server, preview server, watcher, tunnel, or local app, keep it running after completion by default and report the URL, port, PID, or session details. Stop it only when the user or handoff explicitly says to stop it, or when leaving it alive would be unsafe, costly, resource-heavy, or noisy; if stopped, provide the exact restart command.
 - Treat `ready -> assigned -> implementing` as administrative transitions when state is in use. They require a recorded state update but not diff/test verification.
 - Treat `self_check -> main_verify -> done` as verification-gated transitions when state is in use. The main agent must inspect the diff and run or review focused checks before marking a task `done` or activating the next task.
 
@@ -116,6 +117,7 @@ Before editing implementation files:
 15. For `state-main` and `delegated-state`, create or refresh root `WORK_STATE.md` with task IDs, branch topology when relevant, statuses, state rules, active task, file-access log, and transition log.
 16. For `simple-main`, skip `WORK_STATE.md` and proceed with a compact main-agent execution loop.
 17. Identify the final whole-change verification commands, user-assisted checks, real-environment checks, and any simulated-only delivery limits.
+18. Identify post-work process handling from the handoff. If omitted and a long-running local process is useful for user inspection, default to keeping it running and plan to report its inspection URL and process/session details.
 
 If critical task boundaries are missing, do not improvise a large implementation. Ask the user to return to `$chat` or provide the missing task details.
 
@@ -417,6 +419,7 @@ When all tasks are complete:
 - summarize real-world verification result and the Delivery truth statement
 - note remaining risks, skipped checks, or deferred items
 - confirm that every planned task passed verification
+- leave any user-inspection dev server, preview server, watcher, tunnel, or local app running unless the handoff or user explicitly required stopping it, or unless leaving it alive would be unsafe, costly, resource-heavy, or noisy
 - produce a **Landing Checklist** as the final section of the completion summary
 
 ### Landing Checklist
@@ -436,6 +439,9 @@ Include each of the following, or explicitly state "none" for items that do not 
 
 启动 / 重启步骤：
   - （例：重启 dev server：npm run dev）或 无需重启
+
+运行中进程：
+  - 保留给用户检查的 dev server / preview / watcher / tunnel / 本地应用及其 URL、端口、PID 或 session 信息；如未保留，说明原因和启动命令；如不适用则填 无
 
 验收动作：
   - 怎么确认这个功能在工作？（例：打开 /settings 页面，应该看到 X）

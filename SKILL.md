@@ -418,7 +418,7 @@ Cover these categories as applicable:
 - Operations: rollout, feature flags, migration, observability, support burden
 - Verification: unit/integration/e2e tests, manual checks, acceptance criteria
 - Real-world verification: test accounts, roles, permissions, sandbox credentials, production-like data, real devices, browser sessions, deployment targets, callback URLs, external service settings, and user-assisted checks
-- Landing shape: what does "done" look like from the user's perspective after `$work` finishes? What command do they run, what URL do they visit, what config do they set, what migration do they run? Are there manual steps the user must take before the feature is usable? If yes, those steps are first-class deliverables, not afterthoughts.
+- Landing shape: what does "done" look like from the user's perspective after `$work` finishes? What command do they run, what URL do they visit, what config do they set, what migration do they run? If `$work` must start a long-running local process for verification or direct inspection, such as a dev server, preview server, watcher, tunnel, or local app, should that process remain running after completion? Default to keeping it running for user inspection unless the user or plan explicitly says to stop it, or it would be unsafe, costly, or noisy to leave alive. Are there manual steps the user must take before the feature is usable? If yes, those steps are first-class deliverables, not afterthoughts.
 
 Do not paste this category list as a questionnaire. Use it as a private coverage map while choosing the next 1-3 questions.
 
@@ -543,7 +543,7 @@ The final `$chat` implementation handoff should be clear enough for `$work` afte
 - branch metadata from `TASK_CAPSULE_SCHEMA.md` when the topology is `branched`
 - plan quality check results from the Plan Quality Gate
 - real-world readiness conditions, verification levels, user-assisted verification requests, and delivery truth statement
-- **landing instructions**: after `$work` finishes, what does the user need to do to actually use the result? Include setup commands, environment variables, config changes, migration steps, how to start/run the feature, and how to verify it works from the user's perspective. If there are no manual steps and the feature is immediately usable after `$work`, state that explicitly.
+- **landing instructions**: after `$work` finishes, what does the user need to do to actually use the result? Include setup commands, environment variables, config changes, migration steps, how to start/run the feature, whether any long-running local process should be left running for direct inspection, the expected URL/session/process details `$work` should report, and how to verify it works from the user's perspective. If there are no manual steps and the feature is immediately usable after `$work`, state that explicitly.
 - a draft `WORK_STATE.md` state machine only when the execution mode is `state-main` or `delegated-state`
 - final verification expectations for the completed change
 - risks, migration notes, rollout notes, or rollback notes when relevant
@@ -703,6 +703,7 @@ $work 完成后，你需要做以下步骤才能实际使用这个功能：
 - 环境变量 / 配置：...（如无则填"无"）
 - 迁移 / 初始化命令：...（如无则填"无"）
 - 启动 / 运行方式：...
+- 运行中进程：如果 `$work` 为验收启动了 dev server / preview / watcher / tunnel / 本地应用，是否保留给用户直接检查；默认保留，并要求 `$work` 报告 URL、端口、PID 或 session 信息。只有当计划明确要求停止，或保留会带来安全、费用、资源、噪音问题时才停止，并说明替代启动方式。
 - 验收动作：你怎么知道这个功能已经在工作？...
 - 如果无任何手动步骤：声明"$work 完成后即可直接使用，无需额外操作"
 
