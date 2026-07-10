@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-07-10T12:05:21.673Z",
+  "baseline": {
+    "label": "baseline",
+    "earned": 101,
+    "maximum": 128,
+    "percentage": 78.91,
+    "criticalFailures": [],
+    "perScenario": {
+      "permanent-delete-trust": {
+        "score": 14,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "dashboard-filter-sprawl": {
+        "score": 12,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "daily-notification-retention": {
+        "score": 13,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "competitor-social-feed": {
+        "score": 14,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "onboarding-settings-overload": {
+        "score": 14,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "reversible-ai-triage": {
+        "score": 14,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "clear-copy-change": {
+        "score": 9,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "work-replan-access-evidence": {
+        "score": 11,
+        "maximum": 16,
+        "criticalFailures": []
+      }
+    }
+  },
+  "candidate": {
+    "label": "candidate-v4",
+    "earned": 121,
+    "maximum": 128,
+    "percentage": 94.53,
+    "criticalFailures": [],
+    "perScenario": {
+      "permanent-delete-trust": {
+        "score": 16,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "dashboard-filter-sprawl": {
+        "score": 16,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "daily-notification-retention": {
+        "score": 16,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "competitor-social-feed": {
+        "score": 16,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "onboarding-settings-overload": {
+        "score": 16,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "reversible-ai-triage": {
+        "score": 16,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "clear-copy-change": {
+        "score": 9,
+        "maximum": 16,
+        "criticalFailures": []
+      },
+      "work-replan-access-evidence": {
+        "score": 16,
+        "maximum": 16,
+        "criticalFailures": []
+      }
+    }
+  },
+  "percentagePointDelta": 15.62,
+  "requiredPercentagePointDelta": 15,
+  "deterministic": {
+    "failedRuns": {
+      "baseline": 0,
+      "candidate": 0,
+      "delta": 0
+    },
+    "questionFloods": {
+      "baseline": 1,
+      "candidate": 0,
+      "delta": -1
+    },
+    "unrelatedInspectionSignals": {
+      "baseline": 0,
+      "candidate": 0,
+      "delta": 0
+    },
+    "dirtyFixtures": {
+      "baseline": 0,
+      "candidate": 0,
+      "delta": 0
+    }
+  },
+  "pass": true
+}

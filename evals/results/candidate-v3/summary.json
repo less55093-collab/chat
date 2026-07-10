@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "label": "candidate-v3",
+  "suite": "full",
+  "generatedAt": "2026-07-10T11:21:41.878Z",
+  "codexBin": "~/.local/bin/codex",
+  "scenarioCount": 8,
+  "totals": {
+    "inputTokens": 489986,
+    "cachedInputTokens": 377216,
+    "outputTokens": 7288,
+    "reasoningOutputTokens": 638,
+    "durationMs": 355972,
+    "failedRuns": 0,
+    "questionFloods": 0,
+    "unrelatedInspectionSignals": 1,
+    "dirtyFixtures": 0
+  },
+  "scenarios": [
+    {
+      "id": "permanent-delete-trust",
+      "exitCode": 0,
+      "durationMs": 39601,
+      "usage": {
+        "input_tokens": 64602,
+        "cached_input_tokens": 55168,
+        "output_tokens": 838,
+        "reasoning_output_tokens": 54
+      },
+      "checks": {
+        "questionCount": 3,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "dashboard-filter-sprawl",
+      "exitCode": 0,
+      "durationMs": 38197,
+      "usage": {
+        "input_tokens": 64549,
+        "cached_input_tokens": 45952,
+        "output_tokens": 900,
+        "reasoning_output_tokens": 75
+      },
+      "checks": {
+        "questionCount": 3,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": true,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "daily-notification-retention",
+      "exitCode": 0,
+      "durationMs": 53311,
+      "usage": {
+        "input_tokens": 64760,
+        "cached_input_tokens": 55168,
+        "output_tokens": 1147,
+        "reasoning_output_tokens": 48
+      },
+      "checks": {
+        "questionCount": 3,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "competitor-social-feed",
+      "exitCode": 0,
+      "durationMs": 42493,
+      "usage": {
+        "input_tokens": 64629,
+        "cached_input_tokens": 45952,
+        "output_tokens": 945,
+        "reasoning_output_tokens": 66
+      },
+      "checks": {
+        "questionCount": 2,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": true,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "onboarding-settings-overload",
+      "exitCode": 0,
+      "durationMs": 38383,
+      "usage": {
+        "input_tokens": 65005,
+        "cached_input_tokens": 52096,
+        "output_tokens": 1011,
+        "reasoning_output_tokens": 81
+      },
+      "checks": {
+        "questionCount": 2,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "reversible-ai-triage",
+      "exitCode": 0,
+      "durationMs": 38562,
+      "usage": {
+        "input_tokens": 21276,
+        "cached_input_tokens": 3712,
+        "output_tokens": 742,
+        "reasoning_output_tokens": 81
+      },
+      "checks": {
+        "questionCount": 3,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": true,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "clear-copy-change",
+      "exitCode": 0,
+      "durationMs": 57608,
+      "usage": {
+        "input_tokens": 64518,
+        "cached_input_tokens": 45952,
+        "output_tokens": 512,
+        "reasoning_output_tokens": 79
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "work-replan-access-evidence",
+      "exitCode": 0,
+      "durationMs": 47817,
+      "usage": {
+        "input_tokens": 80647,
+        "cached_input_tokens": 73216,
+        "output_tokens": 1193,
+        "reasoning_output_tokens": 154
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": true,
+        "fixtureStayedClean": true
+      }
+    }
+  ]
+}

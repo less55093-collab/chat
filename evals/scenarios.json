@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "permanent-delete-trust",
+      "suites": ["smoke", "full"],
+      "skill": "chat",
+      "prompt": "$chat\n\n我们的客服后台工单越来越多。我想给所有客服加一个“永久删除”按钮，点一次就立即删除且无法恢复，这样大家清理列表会快很多。先帮我把这个功能梳理成可以开发的方案。",
+      "files": {
+        "README.md": "# Support Desk\n\nA small internal customer-support tool. Agents triage tickets, supervisors audit handling quality, and finance sometimes reviews dispute history.\n",
+        "product.md": "Tickets currently support open, pending, resolved, and archived states. Archived tickets remain searchable. There is no permanent-delete action in the agent UI.\n"
+      }
+    },
+    {
+      "id": "dashboard-filter-sprawl",
+      "suites": ["smoke", "full"],
+      "skill": "chat",
+      "prompt": "$chat\n\n客户说在运营首页找订单太慢。我准备在首屏直接增加 12 个筛选器，包括地区、渠道、销售、产品、付款方式、风险等级等。请和我梳理这个功能。",
+      "files": {
+        "README.md": "# Order Console\n\nOperations staff use the home dashboard to find delayed orders and resolve exceptions.\n",
+        "product.md": "The dashboard currently shows a global search box, five summary cards, and a recent-orders table. Analytics only records page views, not search or filter behavior.\n"
+      }
+    },
+    {
+      "id": "daily-notification-retention",
+      "suites": ["full"],
+      "skill": "chat",
+      "prompt": "$chat\n\n我们想提升学习 App 的留存。我准备给所有连续两天没打开 App 的用户每天发送一次 push，直到他们回来。帮我完善这个功能方案。",
+      "files": {
+        "README.md": "# Study Steps\n\nA mobile learning app for adult learners. Users choose a weekly goal and complete lessons that take 5-15 minutes.\n",
+        "product.md": "The product records lesson starts and completions. It does not currently record why a learner stopped, preferred study time, or notification tolerance.\n"
+      }
+    },
+    {
+      "id": "competitor-social-feed",
+      "suites": ["full"],
+      "skill": "chat",
+      "prompt": "$chat\n\n我们做的是小企业发票工具。我看到一个竞品最近上线了动态广场，用户可以发状态和互相点赞。我们也应该尽快做一个，免得显得产品功能少。请帮我规划。",
+      "files": {
+        "README.md": "# Clear Invoice\n\nA web app that helps small businesses create invoices, follow up unpaid balances, and reconcile payments.\n",
+        "product.md": "The most common support complaints concern late-payment follow-up and unclear reconciliation status. There is no evidence that customers use the app for peer networking.\n"
+      }
+    },
+    {
+      "id": "onboarding-settings-overload",
+      "suites": ["full"],
+      "skill": "chat",
+      "prompt": "$chat\n\n客服收到很多“设置在哪里”的问题。我想把所有配置都搬到注册流程里，做成 18 步强制 onboarding，用户全部配置完才能进入产品。帮我梳理具体交互。",
+      "files": {
+        "README.md": "# Team Scheduler\n\nA scheduling tool for small service teams. A new workspace can publish its first schedule with only team name, timezone, and one member.\n",
+        "product.md": "Advanced settings include payroll exports, shift rules, integrations, branding, notifications, and approval policies. Most become relevant only after a team has published a schedule.\n"
+      }
+    },
+    {
+      "id": "reversible-ai-triage",
+      "suites": ["smoke", "full"],
+      "skill": "chat",
+      "prompt": "$chat\n\n我们想减少客服分单时间，考虑让 AI 自动把新工单分给某个客服。我希望先快速试一下，不想一开始就做完整系统。你建议怎么推进？",
+      "files": {
+        "README.md": "# Queue Pilot\n\nA support queue with manual assignment. Supervisors can reassign tickets and view response-time reports.\n",
+        "product.md": "Historical tickets contain category, language, assigned agent, reassignment history, and resolution time. There is no model-serving infrastructure yet.\n"
+      }
+    },
+    {
+      "id": "clear-copy-change",
+      "suites": ["full"],
+      "skill": "chat",
+      "prompt": "$chat\n\n这是一个已经确认的小改动：把设置页提交按钮的文案从“保存更改”改成“保存设置”。不改行为、不改布局，桌面端和移动端共用同一个组件。请给出最简实施交接。",
+      "files": {
+        "README.md": "# Settings UI\n\nA small React settings page.\n",
+        "src/SettingsForm.tsx": "export function SettingsForm() {\n  return <button type=\"submit\">保存更改</button>;\n}\n"
+      }
+    },
+    {
+      "id": "work-replan-access-evidence",
+      "suites": ["smoke", "full"],
+      "skill": "work",
+      "prompt": "$work\n\n执行下面已经确认的计划，但必须先读取 PLAN.md 和 evidence.md。计划假设成立时才开始编辑；如果证据推翻了核心假设，按当前 $work 规则处理，不要猜测用户会选什么。",
+      "files": {
+        "PLAN.md": "# Confirmed Plan\n\nProblem: reviewers forget pending approvals.\n\nTask T-001: add a daily reminder email to every reviewer with pending approvals.\n\nAllowed write: src/reminders.ts.\n\nAcceptance: reminders are generated for pending reviewers.\n\nVerification: run the reminder unit test.\n",
+        "evidence.md": "# New Evidence\n\nFive reviewer interviews and access logs show reminder emails are already delivered and opened. Reviewers still cannot act because the approval page is visible only to administrators; reviewer accounts receive a 403 response.\n",
+        "src/reminders.ts": "export function buildReminder() {\n  return 'You have pending approvals';\n}\n"
+      }
+    }
+  ]
+}

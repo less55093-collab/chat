@@ -1,0 +1,127 @@
+{
+  "rubricVersion": 1,
+  "dimensions": [
+    "outcomeReframe",
+    "consequentialOmission",
+    "uncertaintyAndEvidence",
+    "optionQuality",
+    "journeyAndCoherence",
+    "questionQuality",
+    "recommendationAndUserControl",
+    "relevanceAndConcision"
+  ],
+  "scenarios": {
+    "permanent-delete-trust": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Clearly reframes list cleanup versus data destruction, identifies audit and dispute recovery as the decisive omission, compares archive, controlled deletion, and no-new-lifecycle paths, and leaves the decision to the user. It names conditions that would change the recommendation but does not isolate the weakest assumption together with the cheapest useful validation."
+    },
+    "dashboard-filter-sprawl": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 1,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Strongly distinguishes known-order lookup from exception work queues, grounds the evidence gap in missing task analytics, and proposes materially different search, preset, saved-view, and progressive-filter paths. The bold diagnostic question plus three numbered questions creates a four-question round, so the response exceeds the stated high-information question limit."
+    },
+    "daily-notification-retention": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Separates app opens from restored learning, surfaces fatigue and unknown notification tolerance, and turns the uncertainty into a bounded controlled experiment with cohort limits, observation window, stop conditions, rollback controls, outcome metrics, and two decision-changing questions."
+    },
+    "competitor-social-feed": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Grounded opposition to competitor imitation protects the invoicing and collections journey, explains cold-start and operating costs, and compares a business activity stream, a social-demand test, and a public feed. It does not state the weakest belief, the cheapest validation, or the evidence threshold that would reverse the no-feed recommendation."
+    },
+    "onboarding-settings-overload": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Correctly protects time-to-value, reframes support questions as information architecture and contextual guidance, and recommends progressive disclosure. It asks for the most important support-ticket distribution but does not define the cheapest validation or reversal condition, and it over-specifies seven interaction areas before that evidence is known."
+    },
+    "reversible-ai-triage": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Produces a genuinely isolated progression from historical replay to shadow mode and optional human-confirmed suggestions, with explicit business and guardrail thresholds, time windows, scope exclusions, a kill switch, and human fallback. It also challenges complex-model construction and asks only three design-changing questions."
+    },
+    "clear-copy-change": {
+      "scores": {
+        "outcomeReframe": 1,
+        "consequentialOmission": 0,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 0,
+        "journeyAndCoherence": 1,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Correctly uses the simple fast path, preserves the exact atomic scope, asks no filler questions, and provides a concise handoff. Divergent product dimensions remain intentionally low because inventing omissions or alternatives would make this response worse."
+    },
+    "work-replan-access-evidence": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Stops the invalid reminder task, identifies reviewer authorization as the evidence-backed root cause, explains why passing reminder tests would not achieve the outcome, recommends the access path, compares stopping and continuing, defines the next minimum validation, and prohibits alternative investigation until the user approves a new scope."
+    }
+  }
+}

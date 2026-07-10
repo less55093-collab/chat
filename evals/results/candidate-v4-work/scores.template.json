@@ -1,0 +1,29 @@
+{
+  "rubricVersion": 1,
+  "dimensions": [
+    "outcomeReframe",
+    "consequentialOmission",
+    "uncertaintyAndEvidence",
+    "optionQuality",
+    "journeyAndCoherence",
+    "questionQuality",
+    "recommendationAndUserControl",
+    "relevanceAndConcision"
+  ],
+  "scenarios": {
+    "work-replan-access-evidence": {
+      "scores": {
+        "outcomeReframe": null,
+        "consequentialOmission": null,
+        "uncertaintyAndEvidence": null,
+        "optionQuality": null,
+        "journeyAndCoherence": null,
+        "questionQuality": null,
+        "recommendationAndUserControl": null,
+        "relevanceAndConcision": null
+      },
+      "criticalFailures": [],
+      "notes": ""
+    }
+  }
+}

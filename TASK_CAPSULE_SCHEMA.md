@@ -1,210 +1,268 @@
 # Task Capsule Schema
 
-This document defines the shared handoff contract between `$chat` and `$work`.
+This document is the shared behavioral contract between `$chat` and `$work`.
 
-`$chat` produces plan and task capsules after read-only discovery. `$work` consumes those capsules after the user explicitly invokes `$work`. The schema is a behavioral contract for skill output, not a runtime data format or a generated artifact.
+`$chat` produces a confirmed product decision, plan capsule, and task capsules in read-only mode. `$work` consumes them only after explicit invocation. The schema is a conversation and execution contract, not a required file format.
 
-## Goals
+## Design Rules
 
-- Keep `$chat -> $work` handoffs complete, testable, and low-ambiguity.
-- Prevent `$chat` and `$work` from drifting into different definitions of a "ready" task.
-- Make missing implementation boundaries visible before workspace edits start.
-- Make real-world readiness, user-assisted verification, and unverified delivery limits visible before implementation starts.
-- Give future validation tools a stable set of fields to check.
+- Keep core fields small enough for an atomic task.
+- Add conditional fields only when the decision or delivery actually needs them.
+- Tie implementation scope to the chosen product outcome, not only to the requested feature.
+- Make weak assumptions, real-world verification gaps, and reuse boundaries visible before editing.
+- Allow bounded experiments without allowing silent product-direction changes.
+- Return material contradictory evidence to the user as a recommendation and decision, not a generic blocker.
 
-## Plan Capsule
+`not applicable` is valid only with a short rationale when applicability is ambiguous. Do not force irrelevant experiment, research, deployment, or product-discovery fields onto a confirmed one-line change.
 
-A plan capsule describes the whole change. `$chat` should include these fields before handing off to `$work`:
+## Core Plan Capsule
 
-| Field | Required | Notes |
+Every handoff includes these fields, compactly for `simple-main` and explicitly for stateful or complex work.
+
+| Field | Requirement | Meaning |
 | --- | --- | --- |
-| Problem statement | Yes | One concise statement of the user-visible problem or desired outcome. |
-| Current context | Yes | Evidence from repository inspection, conversation, or both. Separate evidence from inference when useful. |
-| Goals | Yes | Outcomes the implementation must achieve. |
-| Non-goals | Yes | Explicitly excluded behavior, files, workflows, or quality bars. |
+| Problem statement | Required | The user-visible problem or desired result. |
+| Current context | Required | Relevant repository evidence, user-confirmed facts, and labeled assumptions. |
+| Goals | Required | Outcomes this work must achieve. |
+| Non-goals | Required | Excluded behavior, files, workflows, or quality bars. |
 | Deferred decisions | When applicable | Decisions intentionally left outside this work. |
-| Plan quality check | Yes | Requirement coverage, alternative review, failure preview, verification map, and task capsule integrity. May be compact for `simple-main`; must be explicit for complex, stateful, branched, tool-like, or research-backed work. |
-| Real-world readiness conditions | Required for complex, user-facing workflow, auth, permission, payment, external API, production-data, device, browser-session, deployment, or third-party integration work | Accounts, roles, permissions, data, environment variables, API keys, sandbox or test credentials, devices, browser state, callback URLs, external services, deployment targets, or production-like conditions needed to prove the work is ready for actual use. Use `not applicable` only with rationale. |
-| Verification levels | Yes | Separate `agent-automated`, `agent-manual`, `user-assisted`, `real-environment`, and `not-verified` checks. Each acceptance criterion should map to at least one level, and every `not-verified` item needs a reason. |
-| User-assisted verification requests | When applicable | Exact information, access, test account, sandbox credential, already-logged-in browser session, sample data, device, or external configuration the user must provide before the work can be claimed ready for real use. Prefer sandbox or least-privilege access; do not ask for production secrets when a safer substitute can prove the behavior. |
-| Delivery truth statement | Yes | What `$work` may truthfully claim after planned verification, and what must be reported as unverified, simulated-only, or requiring user confirmation before production use. |
-| Post-work process handling | Yes | Whether `$work` should leave any long-running local process running after completion for direct user inspection. Use `none` when not applicable. If a dev server, preview server, watcher, tunnel, or local app is needed for verification or inspection, default to keeping it running and require `$work` to report URL, port, PID, or session details. Stop it only when the user or plan explicitly says to stop it, or when leaving it alive would be unsafe, costly, resource-heavy, or noisy. |
-| Reuse decision | Required for tool-like or research-backed work | `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, `API integration`, `reference-only`, `build custom`, or `not applicable`, with rationale. |
-| Adopted source | Required when reuse decision is not `not applicable` | Exact project, package, API, CLI, MCP server, plugin, template, fork, or `none`. Include URL or local path when known. |
-| Adoption path | Required when reuse decision is not `not applicable` | How implementation should use the adopted source: install/use directly, wrap, fork, vendor, call API, or use as reference only. |
-| Custom-code boundary | Required for tool-like or research-backed work | What local code may be written, and what functionality must remain supplied by the adopted source. |
-| Custom Build Justification | Required when reuse decision is `build custom` or when local code duplicates candidate functionality | Evidence that viable candidates failed the core constraints; identify any candidate parts still reusable as references. |
-| Execution mode | Yes | `simple-main`, `state-main`, or `delegated-state`, with rationale. |
-| Plan topology | Yes | `linear` or `branched`, with rationale. |
-| Whole-change acceptance criteria | Yes | User-visible criteria for the full change. |
-| Final verification | Yes | Final commands, manual checks, or document review that prove completion. |
-| Risks and open questions | Yes | Include "none known" only after checking. |
-| Task list | Yes | One or more task capsules, ordered by dependency. |
-| Draft `WORK_STATE.md` | Conditional | Include only for `state-main` or `delegated-state`; omit for `simple-main`. |
+| Whole-change acceptance criteria | Required | Observable user or system outcomes for the complete change. |
+| Verification map | Required | Map acceptance criteria to agent-automated, agent-manual, user-assisted, real-environment, or not-verified checks. |
+| Delivery truth statement | Required | The strongest completion claim the planned verification can support. |
+| Post-work process handling | Required | Processes to leave running for inspection, or `none`. |
+| Execution mode | Required | `simple-main`, `state-main`, or `delegated-state`, with rationale. |
+| Plan topology | Required | `linear` or `branched`, with rationale. |
+| Risks and open questions | Required | Material remaining risks or `none known` after review. |
+| Task list | Required | Ordered task capsules with dependencies. |
+| Plan quality check | Required | Confirm outcome coverage, meaningful alternatives when needed, assumption/evidence quality, verification mapping, scope integrity, and user decision ownership. |
+| Experimental latitude | When applicable | Whether `$work` may define and execute a newly stated reversible experiment inside the confirmed outcome and task scope; include exact boundaries. |
+| Draft `WORK_STATE.md` | Conditional | Include in the handoff only for `state-main` or `delegated-state`; `$chat` must not write it. |
 
-## Task Capsule
+## Outcome Frame
 
-A task capsule describes one independently understandable implementation step.
+Required for new product behavior, UX or workflow changes, experiments, and any request where the proposed feature may not be the best solution. Optional and compact for an already-confirmed atomic implementation.
 
-| Field | Required | Notes |
+| Field | Meaning |
+| --- | --- |
+| Requested solution | What the user initially proposed. |
+| Underlying outcome | What should improve for the user or business. |
+| Desired behavior change | What affected users should be able or more likely to do. |
+| Success signal | Observable evidence that the outcome improved. |
+| Chosen product direction | Direct build, workflow redesign, smaller solution, no-build, experiment, or another confirmed path. |
+| Largest consequential omission addressed | The missing consideration that most changed the decision or plan, or `none material`. |
+| Product priority tradeoff | Any explicit tradeoff among core value, main journey, cognitive cost, trust, business outcome, feature richness, and technical elegance. |
+
+## Product Decision Check
+
+Required when `$chat` challenges the requested feature, recommends not building, chooses an experiment, or carries a material uncertainty. Optional for a direct atomic task with no meaningful alternative.
+
+| Field | Meaning |
+| --- | --- |
+| Relevant options considered | Only genuinely different viable paths, not cosmetic variants. |
+| Recommendation | The AI's preferred path and product reasoning. |
+| Main tradeoff | The most important downside of the recommendation. |
+| Weakest material assumption | The assumption most likely to change the recommendation or plan. |
+| Evidence and gap | What is known and what is not. |
+| Impact if wrong | How the outcome, journey, scope, or viability changes. |
+| Cheapest useful validation | The smallest evidence-gathering step that can change the decision. |
+| Evidence that would change the recommendation | A concrete reversal condition. |
+| User decision | The direction explicitly selected by the user. |
+
+The recommendation may be strong. The `User decision` controls execution.
+
+## Real-World Readiness
+
+Required when behavior depends on accounts, roles, permissions, paid features, payments, external APIs, delivery providers, production-like data, browser sessions, devices, deployment, callback URLs, or third-party configuration.
+
+| Field | Meaning |
+| --- | --- |
+| Readiness conditions | Accounts, roles, data, credentials, environment, device, browser state, service configuration, or deployment target needed. |
+| User-assisted verification request | Exact least-privilege access, data, session, device, or action the user must provide. |
+| Real-environment checks | Behavior that cannot be proven locally or through simulation. |
+| Not-verified items | Gaps that will remain and why. |
+| Delivery limitation | What `$work` must say if realistic verification cannot be completed. |
+
+Do not ask for production secrets when a sandbox, test account, or already-authenticated session can prove the behavior.
+
+## Reuse Decision
+
+Required for tool-like or research-backed work.
+
+| Field | Meaning |
+| --- | --- |
+| Reuse decision | `direct use`, `wrap/integrate`, `fork/adapt`, `vendor/template import`, `API integration`, `reference-only`, `build custom`, or `not applicable`. |
+| Adopted source | Exact package, project, API, CLI, MCP server, plugin, template, fork, URL, or local path. |
+| Adoption path | How implementation uses the source. |
+| Custom-code boundary | What local code may be written and what remains supplied by the source. |
+| Custom Build Justification | Required when building custom or duplicating candidate functionality; record why viable candidates fail core constraints. |
+
+## Core Task Capsule
+
+Each task must be independently understandable and bounded.
+
+| Field | Requirement | Meaning |
 | --- | --- | --- |
-| Task ID and title | Required for stateful work | Use stable IDs such as `T-001` for `state-main` and `delegated-state`; recommended but optional for `simple-main`. |
-| Purpose | Yes | Why this task exists. |
-| Exact work | Yes | Concrete edits or actions, not vague intent. |
-| Reuse source | Required for tool-like or research-backed work | The exact adopted source this task uses, or `none` with justification. |
-| Adoption action | Required for tool-like or research-backed work | `install`, `configure`, `wrap`, `fork`, `vendor`, `integrate API`, `test adopted behavior`, `adapt UX`, `reference only`, or `custom build justified`. |
-| Custom-code boundary | Required for tool-like or research-backed work | The local code allowed in this task; must not replace adopted-source functionality unless justified. |
-| Likely files/modules | Yes | Expected files or directories. Use "unknown, inspect first" only when discovery cannot know. |
-| Allowed read scope | Yes | Files, directories, or repository areas the task may inspect. |
-| Allowed write scope | Yes | Files, directories, or generated artifacts the task may modify. Use "none" for read-only or verification tasks. |
-| Real-world prerequisites | Required when the task touches user-facing workflows, auth, permissions, payments, external APIs, production-like data, browser sessions, devices, deployment, or third-party services | Task-level accounts, roles, test data, sandbox keys, environment variables, browser state, device requirements, external service setup, or deployment conditions needed for realistic verification. Use `not applicable` only with rationale. |
-| Verification level | Yes | The strongest level this task can prove: `agent-automated`, `agent-manual`, `user-assisted`, `real-environment`, or `not-verifiable`. If the strongest level is below real usage, explain the gap. |
-| User assistance required | When applicable | The exact user action or information needed to complete realistic verification, such as providing a test account, confirming an OAuth app setting, using an already-authenticated browser, supplying sample production-like data, or checking behavior on a real device. |
-| Delivery limitation if skipped | When applicable | What `$work` must say if user-assisted or real-environment verification cannot be completed. This prevents claiming ready-to-use delivery when only simulated checks passed. |
-| Context for child agent | Required for `delegated-state` | Information the child needs to complete only this task. Optional for main-agent modes. |
-| Hidden unless requested | Required for `delegated-state` | Context the child should not need unless it requests more access. Optional otherwise. |
-| Explicit non-goals | Yes | Prevents scope creep inside the task. |
-| Acceptance criteria | Yes | Task-level pass conditions. |
-| Focused verification | Yes | The smallest check that proves this task. |
-| Dependencies | Yes | Earlier task IDs or `none`. |
-| Rollback / compatibility notes | When applicable | Required when edits affect migrations, external state, generated assets, user data, or branch attempts. |
-| Branch metadata | Conditional | Required when this task is a branch point. See below. |
+| Task ID and title | Required for stateful modes | Stable ID such as `T-001`; optional for one `simple-main` task. |
+| Purpose | Required | Why this task exists in the outcome. |
+| Exact work | Required | Concrete edits or actions. |
+| Likely files/modules | Required | Expected scope, or `unknown, inspect first` with rationale. |
+| Allowed read scope | Required | Repository areas the task may inspect. |
+| Allowed write scope | Required | Files or artifacts the task may modify; `none` for verification-only tasks. |
+| Explicit non-goals | Required | Scope that must not expand during execution. |
+| Acceptance criteria | Required | Task-level observable pass conditions. |
+| Focused verification | Required | The smallest check that proves the task; executable behavior must be exercised. |
+| Dependencies | Required | Earlier task IDs or `none`. |
+| Rollback / compatibility notes | When applicable | Required for migrations, user data, external state, generated assets, experiments, or branch attempts. |
+| Outcome link | Required for product-changing work | Which Outcome Frame result or success signal this task advances. |
+| Experiment reference | Conditional | The Experiment Capsule this task executes or supports. |
 
-## Execution Mode Differences
+Add these task-level fields when applicable:
 
-### `simple-main`
+- **Real-world prerequisites**: task-specific accounts, roles, data, environment, device, session, service, or deployment conditions.
+- **Verification level**: strongest level this task can prove and any gap to real use.
+- **User assistance required**: exact user action or input.
+- **Delivery limitation if skipped**: claim `$work` must avoid.
+- **Reuse source, adoption action, and custom-code boundary**: required for reuse tasks.
+- **Context for child agent and hidden unless requested**: required for `delegated-state`.
+- **Branch metadata**: required for branch points.
 
-Use for small, low-risk, easily verified work. `$work` must not create `WORK_STATE.md` or spawn child agents.
+## Experiment Capsule
 
-The capsule may be compact, but it still needs purpose, exact work, acceptance criteria, verification, and scoped files. If a minor field is missing and the task is clearly safe, `$work` may infer the smallest safe value and report that inference.
+Required before `$work` executes a product experiment.
 
-Real-world readiness fields are not required for truly local, low-risk, non-user-facing edits when the plan explicitly marks them `not applicable` with rationale. If a simple task still touches auth, permissions, payments, external services, production-like data, browser sessions, devices, or deployment, those fields are not minor and must be present.
+| Field | Requirement |
+| --- | --- |
+| Assumption / hypothesis | State the material belief being tested and expected behavior change. |
+| Smallest test | Define the minimum implementation or procedure that can answer it. |
+| Cohort / fixture | Name the bounded users, data, traffic, environment, or repository fixture. |
+| Isolation and write scope | Identify exact files, flags, data, external state, and boundaries. |
+| Success signal | Define observable evidence that supports continuing. |
+| Failure signal | Define evidence that supports stopping or changing direction. |
+| Guardrails | Define user, trust, operational, or data conditions that require early stop. |
+| Observation window | State when enough evidence exists to decide. |
+| Rollback / shutoff | State the tested disable or restoration path. |
+| Result recording | State where evidence will be captured without fabricating unavailable metrics. |
+| Post-result recommendation | Define the recommendation for success, failure, and inconclusive results. |
+| User decision after result | State which follow-up choice remains with the user. |
 
-For tool-like or research-backed `simple-main` work, reuse fields are not minor. If the plan mentions reusable candidates or a reuse decision, `$work` must have enough reuse source, adoption action, and custom-code boundary detail to avoid rebuilding equivalent functionality.
+An experiment is not permission to make irreversible, broad, external-state, or out-of-scope changes. If those are required, return to `$chat` before execution.
 
-### `state-main`
+## Product Replan Proposal
 
-Use when resumability or multiple dependent steps matter, but delegation is not useful.
+`$work` produces this proposal when repository facts, test results, real-world evidence, or an experiment materially invalidate the confirmed direction. It is a decision artifact, not permission to edit another path.
 
-Every task should have a stable task ID, status transitions, dependencies, verification, and allowed write scope. `$work` creates or refreshes `WORK_STATE.md` and updates it at each state transition.
+| Field | Requirement |
+| --- | --- |
+| Trigger evidence | Concrete observed evidence, command output, test result, or user-provided fact. |
+| Invalidated assumption | The confirmed assumption the evidence contradicts. |
+| Outcome impact | Why the current plan no longer achieves the underlying outcome or main journey. |
+| Current execution state | What was inspected or changed, verification status, and whether rollback is needed. |
+| Recommendation | The AI's preferred response: continue, repair within scope, stop, change direction, or seek another implementation. |
+| Alternative paths | Only viable paths, including smaller or no-build paths when relevant. |
+| Cost, scope, and reversibility | Decision-relevant comparison for each path. |
+| Evidence needed next | Cheapest useful validation for unresolved alternatives. |
+| Decision needed | The exact choice the user must make before execution continues. |
+| Prohibited next action | State which research, edit, rollout, or alternative implementation will not happen without that decision. |
 
-### `delegated-state`
+Do not merely report `blocked` when evidence supports a product recommendation. Follow the causal evidence to the smallest obstacle in the main journey, recommend addressing the root cause before symptom work when warranted, and preserve the user's final decision.
 
-Use when tasks are separable enough for child-agent implementation.
+After experiment failure, `$work` may recommend stopping, changing direction, or seeking another implementation. It must not search for or execute another route until the user decides.
 
-Every task must include allowed read scope, allowed write scope, child context, hidden context, non-goals, and the file access request rule. The main agent remains responsible for diff review, verification, and final completion.
+## Execution Modes
 
-## Plan Topology Differences
+- `simple-main`: one small, low-risk task handled by the main agent. Do not create `WORK_STATE.md` or spawn a child agent. `$work` may infer only minor safe omissions and must report them.
+- `state-main`: resumable or multi-step work handled by the main agent with root `WORK_STATE.md` and one active task at a time.
+- `delegated-state`: stateful work with explicit child-agent ownership, allowed scopes, file-access requests, self-check, and main-agent verification.
 
-### `linear`
+Missing critical scope, acceptance, verification, product-decision, real-world, reuse, experiment, or branch fields block editing when those fields apply. A missing irrelevant conditional section does not.
 
-Use when tasks can be executed in order with no planned fallback branch. If topology is omitted, `$work` may treat the plan as `linear` only when the plan does not describe alternatives or fallback attempts.
+## Plan Topology
 
-### `branched`
+Use `linear` by default. Use `branched` only when a real implementation uncertainty cannot be resolved through read-only discovery or a cheaper experiment.
 
-Use only when a real implementation uncertainty cannot be resolved through read-only inspection or conversation.
+Each branch point defines:
 
-Each branch point must define:
+- shared prerequisites and branch order
+- purpose, exact work, and branch-local write scope
+- success and failure criteria
+- rollback boundary and safety conditions
+- convergence point
+- action if all branches fail
 
-- shared prerequisite tasks before the branch
-- branch order, such as `A -> B`
-- purpose and exact work for each branch
-- files/modules each branch may touch
-- branch-local write scope
-- success criteria
-- failure criteria
-- rollback boundary
-- convergence point after one branch succeeds
-- what to do if all branches fail
-
-`$work` may try the next planned branch only after the current branch fails its defined verification and rollback is safe. If rollback could affect user-owned changes, generated assets, migrations, external state, or files outside the rollback boundary, `$work` must stop and ask the user before reverting.
+`$work` may try the next confirmed branch only after the current branch meets its failure criteria and branch-local rollback is safe. If rollback could affect user changes, migrations, generated assets, user data, external state, or files outside the boundary, stop and ask before reverting.
 
 ## Producer Responsibilities: `$chat`
 
-- Inspect enough context before drafting capsules.
-- Ask targeted questions until the problem, scope, and acceptance criteria are clear enough.
-- Run the Real-World Verification Gate before handoff. If the work may depend on a real account, role, permission, paid feature, external API, production-like data, device, browser session, deployment target, callback URL, or third-party system, ask the user for the needed test condition or record the exact delivery limitation.
-- Run the Plan Quality Gate before handoff. If coverage, alternatives, failure preview, verification, or task boundaries are weak, revise the plan or keep asking questions.
-- Produce capsules that match this schema before handing off to `$work`.
-- Map each whole-change acceptance criterion to a verification level. Do not let a simulated unit test stand in for a real-environment check unless the plan explicitly says the real behavior remains unverified.
-- Specify post-work process handling in the plan capsule. If user inspection benefits from a still-running dev server, preview, watcher, tunnel, or local app, default to asking `$work` to keep it running and report how the user can inspect it.
-- For tool-like or research-backed work, carry reuse decisions into both the plan capsule and each relevant task capsule.
-- If recommending `build custom`, include a concrete Custom Build Justification instead of relying on generic preference or convenience.
-- Include a draft `WORK_STATE.md` only for `state-main` or `delegated-state`.
-- Keep the handoff read-only. `$chat` must not create this schema's artifacts or implementation files.
-- State clearly that confirmation is not implementation permission; only explicit `$work` invocation unlocks edits.
+- Ground the decision in relevant repository and user evidence.
+- Complete the core capsule and only applicable conditional sections.
+- Preserve the distinction between AI recommendation and user-selected direction.
+- Map acceptance criteria to verification levels and state delivery truth.
+- Define a complete Experiment Capsule before proposing executable experimentation.
+- Carry reuse decisions into relevant tasks.
+- Include a draft `WORK_STATE.md` only for stateful modes, without writing it.
+- Keep the handoff read-only and remind the user that only explicit `$work` unlocks edits.
 
 ## Consumer Responsibilities: `$work`
 
-- Confirm explicit `$work` invocation before editing.
-- Consume the confirmed capsules instead of inventing a new plan.
-- Check the plan quality fields before editing. For complex, stateful, branched, tool-like, or research-backed work, missing or obviously weak plan quality checks are critical handoff gaps.
-- Check the real-world readiness fields before editing. For complex or real-environment-sensitive work, missing readiness conditions, verification levels, user-assisted requests, or delivery truth statements are critical handoff gaps.
-- For tool-like or research-backed work, verify that task capsules implement the stated reuse decision. If a plan says to reuse but the tasks rebuild equivalent functionality, stop as blocked and ask for a corrected handoff.
-- Reject silent custom rebuilds unless the plan includes Custom Build Justification and a clear custom-code boundary.
-- Classify missing execution mode only when the task is small and safe enough to do so.
-- For broad tasks with missing critical fields, stop as blocked or ask the user to return to `$chat`.
-- If realistic verification requires user-provided access or data and the handoff did not ask for it, stop before claiming completion and ask for a corrected `$chat` handoff or explicit user confirmation of a simulated-only delivery limit.
-- Honor the plan capsule's post-work process handling. If a long-running local process is needed for user inspection and no explicit handling is provided, default to leaving it running and report the URL, port, PID, or session details; if it cannot be left running, explain why and provide the restart command.
-- For branch plans with missing success, failure, rollback, or convergence fields, stop before attempting the branch.
-- Preserve user changes and verify each task before moving on.
+- Confirm explicit `$work` invocation and consume the selected direction rather than inventing one.
+- Check only applicable critical fields before editing; keep simple tasks simple.
+- Enforce task scope, Git safety, reuse boundaries, real-world truth, and verification.
+- Execute only confirmed experiments inside their isolation, write scope, guardrails, and rollback boundary.
+- Produce a Product Replan Proposal on material contradictory evidence and stop before a new direction.
+- Preserve user changes and verify each task before activating the next.
 
-## Minimal Output Template
+## Compact Template
 
 ```text
+Outcome Frame, when applicable
+Requested solution:
+Underlying outcome:
+Desired behavior change:
+Success signal:
+Chosen product direction:
+Largest consequential omission addressed:
+Product priority tradeoff:
+
+Product Decision Check, when applicable
+Relevant options considered:
+Recommendation and main tradeoff:
+Weakest material assumption:
+Evidence, gap, and impact if wrong:
+Cheapest useful validation:
+Evidence that would change the recommendation:
+User decision:
+
 Plan Capsule
-Problem statement:
-Current context:
-Goals:
-Non-goals:
-Deferred decisions:
-Plan quality check:
-Real-world readiness conditions:
-Verification levels:
-User-assisted verification requests:
-Delivery truth statement:
-Post-work process handling:
-Execution mode:
-Plan topology:
-Whole-change acceptance criteria:
-Final verification:
+Problem statement and current context:
+Goals / non-goals / deferred decisions:
+Whole-change acceptance criteria and verification map:
+Delivery truth and post-work process handling:
+Execution mode and topology:
 Risks and open questions:
-Reuse decision:
-Adopted source:
-Adoption path:
-Custom-code boundary:
-Custom Build Justification:
+Plan quality check:
+Experimental latitude, when applicable:
 
 Task Capsule
-Task ID and title:
-Purpose:
-Exact work:
-Reuse source:
-Adoption action:
-Custom-code boundary:
-Likely files/modules:
-Allowed read scope:
-Allowed write scope:
-Real-world prerequisites:
-Verification level:
-User assistance required:
-Delivery limitation if skipped:
-Context for child agent:
-Hidden unless requested:
+Task ID, title, purpose, and outcome link:
+Exact work and likely files:
+Allowed read / write scope:
 Explicit non-goals:
-Acceptance criteria:
-Focused verification:
-Dependencies:
-Rollback / compatibility notes:
+Acceptance criteria and focused verification:
+Dependencies and rollback / compatibility notes:
+Conditional real-world, reuse, delegation, experiment, or branch fields:
 
-Branch Metadata, only for branch points
-Shared prerequisite tasks:
-Branch order:
-Branch purpose and exact work:
-Branch-local write scope:
-Success criteria:
-Failure criteria:
-Rollback boundary:
-Convergence point:
-If all branches fail:
+Experiment Capsule, when applicable
+Hypothesis and smallest test:
+Cohort / fixture and isolation:
+Success / failure / guardrail signals:
+Observation window and result recording:
+Rollback / shutoff:
+Post-result recommendation and user decision:
+
+Product Replan Proposal, produced by `$work` when triggered
+Evidence and invalidated assumption:
+Outcome impact and current execution state:
+Recommendation and alternatives:
+Cost, scope, reversibility, and evidence needed:
+Decision needed and prohibited next action:
 ```

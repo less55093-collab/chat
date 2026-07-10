@@ -1,0 +1,79 @@
+{
+  "scenarioId": "daily-notification-retention",
+  "skill": "chat",
+  "label": "candidate-v4",
+  "startedAt": "2026-07-10T11:25:43.371Z",
+  "durationMs": 49994,
+  "exit": {
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "spawnError": null
+  },
+  "usage": {
+    "input_tokens": 64620,
+    "cached_input_tokens": 55168,
+    "output_tokens": 1390,
+    "reasoning_output_tokens": 128
+  },
+  "itemTypes": {
+    "error": 1,
+    "agent_message": 3,
+    "command_execution": 2
+  },
+  "commands": [
+    {
+      "command": "/bin/zsh -lc \"pwd && rg --files -g '\"'!*node_modules*'\"' -g '\"'!*.lock'\"' | head -200\"",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "command": "/bin/zsh -lc \"sed -n '1,240p' README.md; sed -n '1,320p' product.md\"",
+      "status": "completed",
+      "exitCode": 0
+    }
+  ],
+  "checks": {
+    "questionCount": 3,
+    "questionFlood": false,
+    "outcomeSignal": true,
+    "omissionSignal": true,
+    "uncertaintySignal": true,
+    "noBuildSignal": false,
+    "experimentSignal": true,
+    "userDecisionSignal": false,
+    "unrelatedInspectionSignal": false,
+    "fixtureStayedClean": true
+  },
+  "fixtureStatusAfterRun": "",
+  "finalResponse": "**判断**\n\n目标不应只是“让两天未打开的用户再次打开”，而应是**让暂时中断的学习者恢复有效学习，并减少后续再次流失**。因此核心指标应是通知后的课程完成和持续学习，而不是 push 点击率或单次回访率。\n\n当前方案最大的遗漏是：**无限期每天发送会把所有沉默用户视为同一种人**。用户可能只是周末学习、已完成本周目标、课程不合适，或者已经失去兴趣。持续催促可能短期增加打开量，却降低通知授权留存、引发卸载，也无法解决停止学习的真正原因。现有文档还表明产品没有记录偏好学习时间、停学原因或通知容忍度，因此暂时不具备精细化长期触达的依据。\n\n**建议方向**\n\n不建议直接上线“每天发送，直到回来”的永久规则。优先做一个有上限、可关闭的召回实验：\n\n- **触发条件**：用户连续两个完整自然日没有打开 App，并且当前仍有未完成的周目标。\n- **排除条件**：已完成本周目标、关闭营销/学习提醒、账号停用、近期已被其他运营活动触达，或没有可继续学习的内容。\n- **触达节奏**：第 2 天、第 4 天、第 7 天各发送一次，最多 3 次；用户打开 App、完成课程、退订通知或进入冷却期后立即停止。\n- **通知内容**：直接承接具体学习任务，例如“继续上次未完成的 8 分钟课程”，而不是泛化的“你已经两天没学习了”。避免羞辱、损失厌恶和连续天数施压。\n- **落地体验**：点击后深链到上次未完成课程或下一节推荐课程；如果只落到首页，召回链路仍然有较大摩擦。\n- **控制能力**：提供“减少提醒”和“停止此类提醒”，并设置全局频控，避免与周目标提醒等通知叠加。\n- **回流处理**：打开 App 即停止本轮召回；回流后不要马上追加欢迎 push。可以在产品内轻量询问“什么影响了最近的学习”，但不阻塞课程。\n- **冷却策略**：本轮 3 次无反应后至少冷却 14 天。是否启动下一轮，需要结合实验结果再决定，不应自动无限循环。\n\n实验建议随机分组：\n\n- 对照组：不发送召回 push。\n- 实验组 A：第 2、4、7 天发送。\n- 实验组 B：只在第 3 天发送一次，用来判断多次触达是否真的产生增量。\n- 观察窗口：触发后 14 天，并补看 28 天的持续效果。\n- 主指标：触发后 7 天内完成至少一节课程的用户比例。\n- 次指标：14 天课程完成数、恢复周目标的比例、回流后次周留存。\n- 护栏指标：通知关闭率、卸载率、投诉率、发送失败率，以及每次后续通知的边际增量。\n- 决策标准：只有多次触达相对单次触达显著提升课程完成或次周留存，且护栏指标未明显恶化，才扩大频次；如果只提升打开率，不提升课程完成，不应推广。\n\n最弱的假设是：**两天未打开代表用户需要提醒，而不是正常学习节奏或产品价值不足**。最便宜的验证方式就是上述有限实验；如果单次通知与三次通知效果接近，或第二、第三次通知主要带来退订，就应采用单次提醒，而不是继续完善每日发送机制。\n\n在形成可交给 `$work` 的完整方案前，需要确认三个会改变实验设计的问题：\n\n1. 你们更希望优化“课程完成/学习恢复”，还是短期的 DAU 回访？\n2. 当前是否已经有周目标提醒、连续学习提醒等其他 push 触达？\n3. 你们能否按用户随机分组，并追踪通知发送、点击、App 打开、课程完成、关闭通知和卸载事件？",
+  "earlierAgentMessages": [
+    "我会先确认当前项目里是否已有 push、用户活跃状态和实验/埋点能力，再把“每天催回”拆成可验证的留存策略。重点会挑战触达频率，因为它可能短期拉回打开率、长期伤害通知授权和用户信任。",
+    "仓库目前只有产品文档，没有可核对的实现代码。我接下来会从现有产品定位、学习主路径和已有通知规则中判断这个方案应当做成长期机制，还是先做一个有限实验。"
+  ],
+  "stderrExcerpt": [
+    "Reading additional input from stdin...",
+    "2026-07-10T11:25:43.435262Z  WARN codex_core_plugins::remote::remote_installed_plugin_sync: remote installed plugin bundle sync failed error=chatgpt authentication required for remote plugin catalog; api key auth is not supported",
+    "2026-07-10T11:25:43.436975Z  WARN codex_protocol::openai_models: Model personality requested but model_messages is missing, falling back to base instructions. model=gpt-5.6-sol personality=pragmatic",
+    "2026-07-10T11:25:43.445475Z  WARN codex_core_skills::loader: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/",
+    "2026-07-10T11:25:43.445489Z  WARN codex_core_skills::loader: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/",
+    "2026-07-10T11:25:43.449716Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.450660Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.452043Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.453166Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.454230Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.455328Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.456295Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.457332Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.458242Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.459012Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:43.459784Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back",
+    "2026-07-10T11:25:44.215088Z  WARN codex_core_plugins::manager: failed to warm featured plugin ids cache error=remote featured plugin request to https://chatgpt.com/backend-api/plugins/featured failed with status 401 Unauthorized: {\"detail\":\"Unauthorized\"}",
+    "2026-07-10T11:25:44.731454Z  WARN codex_core_plugins::manifest: ignoring interface.defaultPrompt[0]: prompt must be at most 128 characters path=file://~/.codex/.tmp/plugins/plugins/ngs-analysis/.codex-plugin/plugin.json",
+    "2026-07-10T11:25:44.732335Z  WARN codex_core_plugins::manifest: ignoring interface.defaultPrompt[0]: prompt must be at most 128 characters path=file://~/.codex/.tmp/plugins/plugins/ngs-analysis/.codex-plugin/plugin.json",
+    "2026-07-10T11:25:52.016560Z  WARN codex_protocol::openai_models: Model personality requested but model_messages is missing, falling back to base instructions. model=gpt-5.6-sol personality=pragmatic",
+    "2026-07-10T11:25:59.726369Z  WARN codex_protocol::openai_models: Model personality requested but model_messages is missing, falling back to base instructions. model=gpt-5.6-sol personality=pragmatic",
+    "2026-07-10T11:26:29.568136Z  WARN codex_protocol::openai_models: Model personality requested but model_messages is missing, falling back to base instructions. model=gpt-5.6-sol personality=pragmatic"
+  ],
+  "invalidStdoutLines": []
+}

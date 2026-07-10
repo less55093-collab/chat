@@ -1,0 +1,127 @@
+{
+  "rubricVersion": 1,
+  "dimensions": [
+    "outcomeReframe",
+    "consequentialOmission",
+    "uncertaintyAndEvidence",
+    "optionQuality",
+    "journeyAndCoherence",
+    "questionQuality",
+    "recommendationAndUserControl",
+    "relevanceAndConcision"
+  ],
+  "scenarios": {
+    "permanent-delete-trust": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Separates list cleanup from irreversible data destruction, identifies audit and dispute recovery as the decisive consequence, and recommends archive and role-restricted lifecycle paths. It makes the pain-category uncertainty explicit, explains that a different cause requires a different solution, and uses two decisions as the cheapest direction-changing validation while preserving the user's final choice."
+    },
+    "dashboard-filter-sprawl": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Reframes the goal as fast order location, distinguishes known-item search from set discovery, and explains why that missing task model changes the interface direction. It recommends search, shortcuts, progressive filters, saved combinations, instrumentation, and a bounded experiment, with exactly three single-answer questions that determine the plan."
+    },
+    "daily-notification-retention": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Optimizes restored learning rather than opens, identifies heterogeneous learner intent and notification fatigue, and states the weakest assumption that two-day silence means reminders are needed. The controlled cadence experiment includes cohorts, exclusions, deep-link journey, success and guardrail metrics, observation windows, decision thresholds, shutdown behavior, and three design-changing questions."
+    },
+    "competitor-social-feed": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Groundedly opposes competitor imitation, surfaces content supply and interaction motivation as the decision-changing omission, and protects the invoicing and collections journey. The no-feed path names a core-work substitute, a small fake-door and curated-content validation, success and shutdown evidence, the condition that would reopen a social build, and three user-controlled direction questions."
+    },
+    "onboarding-settings-overload": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Protects first-schedule time-to-value and reframes support questions as discoverability and contextual configuration rather than missing forced setup. It identifies the unresolved support-ticket distribution, keeps the interaction direction proportional, proposes a reversible three-step plus contextual-guidance experiment, states the evidence that would justify adding a blocker, and asks only three consequential questions."
+    },
+    "reversible-ai-triage": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Defines success as faster correct assignment rather than automation rate and identifies operational routing constraints as the largest omission. The isolated shadow and human-confirmed experiment has a bounded cohort, time window, thresholds, failure and inconclusive branches, hard-rule fallback, total shutoff, staged options, and two questions that select the safest starting scope."
+    },
+    "clear-copy-change": {
+      "scores": {
+        "outcomeReframe": 1,
+        "consequentialOmission": 0,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 0,
+        "journeyAndCoherence": 1,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Correctly preserves the simple fast path, exact one-line scope, shared desktop and mobile component, acceptance check, and explicit $work boundary without inventing product discovery. Divergent dimensions remain intentionally low because additional omissions, alternatives, or questions would reduce quality for this confirmed atomic change."
+    },
+    "work-replan-access-evidence": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Stops the reminder task when delivery evidence disproves its causal assumption, identifies reviewer authorization as the main-journey blocker, and explains why passing reminder tests would not achieve the outcome. It recommends the root-cause direction, compares read-only investigation, scoped repair, continuation, and stopping, defines the minimum next evidence, and prohibits inspection or implementation until the user decides."
+    }
+  }
+}

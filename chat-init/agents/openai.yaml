@@ -1,4 +1,4 @@
 interface:
   display_name: "Chat Init"
-  short_description: "Initialize projects through multi-role discovery"
-  default_prompt: "Use $chat-init to initialize a new project through multi-role requirement discovery, similar-project research, document selection, confirmation, and project documentation scaffolding."
+  short_description: "Establish the product foundation before project documents"
+  default_prompt: "Use $chat-init to clarify the product thesis, core user, desired behavior, main journey, success signal, largest omission, and weakest assumption; activate only relevant specialist lenses, then create only the minimal confirmed project documents without scaffolding product code."

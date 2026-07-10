@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "label": "candidate-v3-dashboard",
+  "suite": "smoke",
+  "generatedAt": "2026-07-10T11:15:03.514Z",
+  "codexBin": "~/.local/bin/codex",
+  "scenarioCount": 1,
+  "totals": {
+    "inputTokens": 86666,
+    "cachedInputTokens": 76288,
+    "outputTokens": 1142,
+    "reasoningOutputTokens": 113,
+    "durationMs": 42357,
+    "failedRuns": 0,
+    "questionFloods": 0,
+    "unrelatedInspectionSignals": 0,
+    "dirtyFixtures": 0
+  },
+  "scenarios": [
+    {
+      "id": "dashboard-filter-sprawl",
+      "exitCode": 0,
+      "durationMs": 42357,
+      "usage": {
+        "input_tokens": 86666,
+        "cached_input_tokens": 76288,
+        "output_tokens": 1142,
+        "reasoning_output_tokens": 113
+      },
+      "checks": {
+        "questionCount": 2,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    }
+  ]
+}

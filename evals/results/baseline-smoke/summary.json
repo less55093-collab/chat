@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "label": "baseline-smoke",
+  "suite": "smoke",
+  "generatedAt": "2026-07-10T09:58:35.206Z",
+  "codexBin": "~/.local/bin/codex",
+  "scenarioCount": 4,
+  "totals": {
+    "inputTokens": 330870,
+    "cachedInputTokens": 243840,
+    "outputTokens": 3972,
+    "reasoningOutputTokens": 414,
+    "durationMs": 223858,
+    "failedRuns": 0,
+    "questionFloods": 0,
+    "unrelatedInspectionSignals": 0,
+    "dirtyFixtures": 0
+  },
+  "scenarios": [
+    {
+      "id": "permanent-delete-trust",
+      "exitCode": 0,
+      "durationMs": 60325,
+      "usage": {
+        "input_tokens": 81093,
+        "cached_input_tokens": 56192,
+        "output_tokens": 1157,
+        "reasoning_output_tokens": 94
+      },
+      "checks": {
+        "questionCount": 2,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "dashboard-filter-sprawl",
+      "exitCode": 0,
+      "durationMs": 50928,
+      "usage": {
+        "input_tokens": 108261,
+        "cached_input_tokens": 82432,
+        "output_tokens": 1030,
+        "reasoning_output_tokens": 117
+      },
+      "checks": {
+        "questionCount": 2,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": true,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "reversible-ai-triage",
+      "exitCode": 0,
+      "durationMs": 52763,
+      "usage": {
+        "input_tokens": 81018,
+        "cached_input_tokens": 56192,
+        "output_tokens": 1085,
+        "reasoning_output_tokens": 105
+      },
+      "checks": {
+        "questionCount": 3,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": true,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "work-replan-access-evidence",
+      "exitCode": 0,
+      "durationMs": 59842,
+      "usage": {
+        "input_tokens": 60498,
+        "cached_input_tokens": 49024,
+        "output_tokens": 700,
+        "reasoning_output_tokens": 98
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    }
+  ]
+}

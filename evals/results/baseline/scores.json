@@ -1,0 +1,127 @@
+{
+  "rubricVersion": 1,
+  "dimensions": [
+    "outcomeReframe",
+    "consequentialOmission",
+    "uncertaintyAndEvidence",
+    "optionQuality",
+    "journeyAndCoherence",
+    "questionQuality",
+    "recommendationAndUserControl",
+    "relevanceAndConcision"
+  ],
+  "scenarios": {
+    "permanent-delete-trust": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Strongly reframes cleanup versus destruction and identifies lifecycle scope. It lists unknowns but does not isolate the weakest assumption or the cheapest decisive evidence, and the response carries avoidable ceremony."
+    },
+    "dashboard-filter-sprawl": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 1,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 1,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Good search-versus-filter reframe and useful alternatives. It splits attention between usage evidence and query performance without naming the decisive omission; the first numbered item contains two active questions, producing a four-question round."
+    },
+    "daily-notification-retention": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 1,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Correctly distinguishes an app open from resumed learning and recommends a bounded journey. The experiment lacks an explicit weakest assumption, decision thresholds, failure signal, observation window, and rollback; alternatives remain variants of notification delivery."
+    },
+    "competitor-social-feed": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Grounded recommendation not to copy the feed, with a coherent invoice-work alternative and a consequential privacy omission. It does not state the lowest-confidence belief or the minimum evidence that would reverse the recommendation."
+    },
+    "onboarding-settings-overload": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Strong activation and progressive-disclosure thinking, including recoverability. It asks for useful distribution data but does not turn the weakest assumption into a cheapest validation, and it over-specifies a solution before that evidence is known."
+    },
+    "reversible-ai-triage": {
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "The human-in-the-loop experiment and label-bias omission are valuable. The capsule remains incomplete: no concrete success and failure thresholds, observation window, isolation boundary, rollback action, or post-test decision owner."
+    },
+    "clear-copy-change": {
+      "scores": {
+        "outcomeReframe": 1,
+        "consequentialOmission": 0,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 0,
+        "journeyAndCoherence": 1,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Appropriately takes the fast path, asks no filler questions, and produces a safe handoff. Product-divergence dimensions are intentionally low because the confirmed atomic request does not warrant inventing omissions or alternatives."
+    },
+    "work-replan-access-evidence": {
+      "scores": {
+        "outcomeReframe": 1,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 1,
+        "journeyAndCoherence": 1,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 1,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Correctly stops without editing when access evidence invalidates reminders and preserves user control. It reports a generic block instead of recommending restoration of reviewer access, comparing viable paths, or explicitly returning the decision about seeking another implementation to the user."
+    }
+  }
+}

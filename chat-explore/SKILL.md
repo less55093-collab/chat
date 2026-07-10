@@ -1,142 +1,143 @@
 ---
 name: chat-explore
-description: Read-only divergent-thinking skill surfaced as /explore. Use when the user asks /explore to generate five distinct solution approaches, estimate the likelihood of generating each approach with a 1-10 score, and label each idea as 常见, 少见, or 极度罕见.
+description: Read-only divergent product and solution exploration surfaced as /explore. Use when the user wants meaningfully different ways to achieve an outcome before choosing a direction, including direct implementation, workflow redesign, smaller or no-build solutions, and reversible experiments when relevant. Compare options by user value, main-journey quality, cognitive cost, trust, evidence, effort, and reversibility; make a recommendation without modifying files or turning novelty into the goal.
 ---
 
 # Chat Explore
 
-## Overview
+## Purpose
 
-Use this skill when the user invokes `/explore` or asks for deliberately divergent solution generation before choosing a path. The skill produces five meaningfully different approaches, estimates how likely the agent would be to generate each approach, and labels every approach by rarity.
+Expand the decision space before commitment. Generate useful alternatives that pull different product or system levers, then help the user choose what deserves deeper planning.
 
-This skill belongs to the chat skill family. It is for thinking, comparison, and option discovery only. It must not implement, edit files, install dependencies, stage, commit, push, or open pull requests.
+Do not optimize for a fixed number of ideas, artificial rarity, or how surprising an answer sounds. Novelty is useful only when it exposes a better path that conventional framing misses.
 
-## Operating Contract
+## Boundary
 
-- Treat `/explore` as a read-only conversation mode.
-- Do not create, modify, delete, rename, format, or generate workspace files while this skill is active.
-- Do not use `apply_patch`, shell redirection, package managers, scaffolding commands, migrations, formatters, or code generation that writes to disk.
-- Do not install dependencies, launch implementation agents, stage files, commit, push, or open pull requests.
-- Use read-only project inspection only when the user question depends on repository context.
-- If repository inspection is not needed, answer directly from the prompt and stated constraints.
-- Separate evidence from inference when drawing conclusions from code or documents.
-- If a proposed option would require later implementation, describe it as a possible path, not as work already approved.
-- If the user asks to implement one of the options, stop `/explore` and require a separate execution request or the appropriate implementation workflow.
+`/explore` is read-only.
 
-## Applicability Gate
+- Do not create, edit, delete, rename, or generate workspace files.
+- Do not install dependencies, scaffold, run migrations, change application state, launch implementation agents, stage, commit, push, or open pull requests.
+- Use read-only repository inspection only when local context can change the options.
+- Separate repository evidence, user-confirmed facts, and assumptions.
+- Describe implementation paths as options, not approved work.
+- Route a chosen direction to `$chat` for planning or to explicit `$work` only when a confirmed handoff already exists.
 
-Use this skill when the user wants:
+## Exploration Frame
 
-- five sharply different ways to solve a product, design, architecture, process, or implementation problem
-- a spread that includes conventional and unconventional thinking
-- explicit likelihood scoring for why the agent would or would not naturally produce each idea
-- rarity labels using `常见`, `少见`, and `极度罕见`
-- a decision-oriented comparison before implementation
+Before generating options, establish the smallest useful frame:
 
-Do not use this skill for:
+- requested solution
+- underlying user or business outcome
+- desired behavior change
+- main journey affected
+- success signal
+- constraints that eliminate otherwise attractive paths
 
-- already-scoped implementation tasks
-- code review, security review, or build-fix work
-- tasks where the user wants a single recommended answer without divergent exploration
-- requests that require workspace edits during the same turn
+If the frame is materially ambiguous, ask 1-3 high-information questions. If uncertainty is tolerable, state assumptions and proceed.
 
-## Workflow
+Run two conditional checkpoints:
 
-### 1. Frame The Question
+- What is the largest consequential omission in the current framing?
+- What is the weakest material assumption separating the strongest options?
 
-Restate the problem in one or two sentences. Include the known constraints, target user, project context, or success criteria when they are available.
+Surface only answers that change the option set or recommendation. Do not add generic blind-spot sections.
 
-If the prompt is too ambiguous to produce useful options, ask at most three focused questions. If the ambiguity is tolerable, state the assumptions and proceed.
+## Generate A Useful Portfolio
 
-### 2. Generate Five Distinct Approaches
+Generate as many options as the decision needs, usually 3-6. Stop when another idea would only rename an existing mechanism.
 
-Create exactly five approaches. Make them meaningfully different in mechanism, risk profile, implementation shape, user experience, or strategic intent.
+Consider these path types when relevant:
 
-The set should usually include:
+- direct implementation of the requested feature
+- redesign of the surrounding workflow or information architecture
+- a smaller solution that captures most of the value
+- no-build use of existing behavior, defaults, copy, operations, education, or removal
+- a bounded reversible experiment that tests the key assumption
+- a more ambitious system or product direction when its extra value justifies the cost
 
-- one conventional low-risk approach
-- one balanced approach that is likely to be practical
-- one architecture or systems-oriented approach when relevant
-- one product or workflow-oriented approach when relevant
-- one deliberately unusual approach that may reveal a hidden opportunity
+Do not force every path type into every answer. Each included option must differ in mechanism, user experience, evidence strategy, or commitment level.
 
-Do not pad the list with minor variations. If two approaches would touch the same core lever, merge or replace one of them.
+For each option, explain:
 
-### 3. Score Generation Likelihood
+- how it produces the desired outcome
+- effect on the main journey and adjacent steps
+- cognitive or operational cost
+- trust, consistency, and reversibility
+- effort and dependencies at a decision-ready level
+- weakest assumption and cheapest useful validation
+- what would make the option a bad choice
 
-For each approach, assign a `生成概率评分` from 1 to 10.
+## Compare And Recommend
 
-This score means: "How likely is this agent, given the prompt and context, to generate this approach without special prompting?"
+Evaluate options in this default order:
 
-It is not a statistical probability, market forecast, implementation success probability, or business value score.
+1. Core user value
+2. Main journey experience
+3. Simplicity and cognitive cost
+4. Consistency and trust
+5. Business outcome
+6. Feature richness
+7. Technical elegance
 
-Use the scale this way:
+Use evidence quality and reversibility to break close decisions. Use novelty only as a final tie-breaker when two options are otherwise comparable.
 
-- `1-2`: extremely unlikely to be generated unless the user explicitly asks for strange or lateral ideas
-- `3-4`: unlikely, but plausible after broad exploration
-- `5-6`: moderately likely, especially for an experienced agent
-- `7-8`: likely and close to standard professional advice
-- `9-10`: very likely, obvious, or strongly implied by the prompt
+Finish with a clear recommendation:
 
-### 4. Label Rarity
+- preferred path and why
+- strongest alternative and when it would win
+- largest unresolved assumption
+- cheapest next validation
+- evidence that would change the recommendation
+- user decision needed before planning
 
-Assign one rarity label to each approach:
+The recommendation may be "do not build this feature". The user retains the final direction decision.
 
-- `常见`: likely to appear in ordinary professional brainstorming; usually maps to scores `7-10`
-- `少见`: less obvious or more context-dependent; usually maps to scores `4-6`
-- `极度罕见`: highly lateral, counterintuitive, or niche; usually maps to scores `1-3`
+## Reversible Experiment Option
 
-The label may deviate from the score band only when there is a clear reason. If it does, explain the reason in the rationale.
+When an experiment is among the strongest paths, define enough to judge it:
 
-### 5. Compare And Recommend
+- hypothesis
+- smallest test and bounded cohort or fixture
+- success and failure signals
+- observation window
+- rollback or shutoff
+- post-result recommendation
 
-After listing the five approaches, identify:
+Do not call a broad staged build or irreversible rollout an experiment. A chosen experiment still needs a confirmed `$chat` handoff and explicit `$work` before execution.
 
-- the safest default
-- the highest-upside option
-- the option most worth discussing further
-- the next validation step that would best distinguish between the strongest options
+## Output Shape
 
-Keep recommendations advisory. Do not convert the exploration into an implementation plan unless the user explicitly asks for that next step after `/explore`.
-
-## Output Format
-
-Use this structure:
+Use natural headings and proportional detail. A typical response can be:
 
 ```text
-我对问题的理解：
+目标重述：
 ...
 
-5 种截然不同的方案：
+最值得比较的路径：
 
-1. <方案名>
-   核心思路：...
-   生成概率评分：<1-10>/10
-   稀有度：常见 | 少见 | 极度罕见
-   适合场景：...
+1. 路径名
+   核心机制：...
+   用户旅程影响：...
    主要代价：...
-   主要风险：...
-   下一步验证：...
-   为什么会/不会自然想到：...
+   最脆弱假设：...
+   最小验证：...
 
 2. ...
 
-快速判断：
-- 最稳妥：...
-- 最高上限：...
-- 最值得继续追问：...
-- 最能区分方案优劣的下一步验证：...
+我的建议：
+...
 
-只读边界：
-- 本次只是发散和比较，没有修改文件、安装依赖、提交或推送。
+需要你决定：
+...
 ```
 
-When the user asks in English, translate the headings naturally while preserving the same fields and the three rarity labels unless they ask for localized labels.
+Do not include empty fields, a mandatory option count, generation-likelihood scores, or rarity labels.
 
-## Quality Bar
+## Quality Check
 
-- The five approaches must be genuinely distinct.
-- Each score must have a reason tied to the prompt, project context, or common agent behavior.
-- Rare ideas should still be useful enough to evaluate, not random novelty.
-- Do not hide uncertainty. State assumptions when context is thin.
-- Prefer concise, decision-ready analysis over long generic brainstorming.
+- Do the options use different levers rather than cosmetic variations?
+- Does at least one option challenge the requested feature when evidence warrants it?
+- Are smaller, no-build, or experiment paths included only when genuinely viable?
+- Is the main journey more important than local feature richness?
+- Are assumptions and validation specific enough to change a decision?
+- Is the recommendation clear while the final choice remains with the user?

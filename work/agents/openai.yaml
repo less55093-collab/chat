@@ -1,4 +1,4 @@
 interface:
   display_name: "Work"
-  short_description: "Execute confirmed plans by complexity mode"
-  default_prompt: "Use $work after I have explicitly approved a $chat plan. Follow the plan's execution mode: simple-main for small direct main-agent tasks without WORK_STATE.md or child agents, state-main for resumable main-agent execution with WORK_STATE.md, and delegated-state for child-agent implementation with file access requests and main-agent verification."
+  short_description: "Execute confirmed plans with evidence and control"
+  default_prompt: "Use $work to execute my confirmed product direction, verify the real behavior, run only bounded in-scope experiments, and stop with a Product Replan Proposal before pursuing any evidence-driven alternative."
