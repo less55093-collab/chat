@@ -110,7 +110,11 @@ $chat-init（可选）
 
 ## 安装与同步
 
-默认技能目录是 `${CODEX_HOME:-$HOME/.codex}/skills`。推荐同时维护顶层标准路径和 `chat/` 下的套件镜像：前者支持直接调用和行为评测，后者兼容以整个套件安装及 `$chat/work` 形式调用的现有环境。
+默认技能目录是 `${CODEX_HOME:-$HOME/.codex}/skills`。本套件必须只安装一份，统一放在 `chat/` 目录下；Codex 会递归发现其中的 `$chat-deep`、`$chat-init`、`$chat-explore` 和 `$work`。
+
+不要再把这些子技能同时复制到技能目录顶层。比如同时存在 `skills/chat/chat-deep/SKILL.md` 和 `skills/chat-deep/SKILL.md` 时，两份文件的 `name` 都是 `chat-deep`，Codex 会显示两个同名技能。
+
+### 全新安装或更新
 
 在仓库根目录执行：
 
@@ -122,27 +126,51 @@ cp SKILL.md TASK_CAPSULE_SCHEMA.md README.md "$SKILLS_DIR/chat/"
 cp agents/openai.yaml "$SKILLS_DIR/chat/agents/openai.yaml"
 
 for skill in work chat-deep chat-init chat-explore; do
-  mkdir -p "$SKILLS_DIR/$skill/agents" "$SKILLS_DIR/chat/$skill/agents"
-  cp "$skill/SKILL.md" "$SKILLS_DIR/$skill/SKILL.md"
+  mkdir -p "$SKILLS_DIR/chat/$skill/agents"
   cp "$skill/SKILL.md" "$SKILLS_DIR/chat/$skill/SKILL.md"
-  cp "$skill/agents/openai.yaml" "$SKILLS_DIR/$skill/agents/openai.yaml"
   cp "$skill/agents/openai.yaml" "$SKILLS_DIR/chat/$skill/agents/openai.yaml"
 done
 ```
 
-同步后应至少存在：
+同步后的唯一标准布局是：
 
 ```text
 ~/.codex/skills/chat/SKILL.md
 ~/.codex/skills/chat/TASK_CAPSULE_SCHEMA.md
 ~/.codex/skills/chat/work/SKILL.md
-~/.codex/skills/work/SKILL.md
-~/.codex/skills/chat-deep/SKILL.md
-~/.codex/skills/chat-init/SKILL.md
-~/.codex/skills/chat-explore/SKILL.md
+~/.codex/skills/chat/chat-deep/SKILL.md
+~/.codex/skills/chat/chat-init/SKILL.md
+~/.codex/skills/chat/chat-explore/SKILL.md
 ```
 
-如果 Codex 已经运行，更新后新开一个任务，以确保技能内容和元数据被重新加载。
+不要把仓库克隆到 `skills/chat` 后，又按“逐个技能安装”的方式把子目录安装到 `skills/` 顶层；两种安装方式只能选择一种。
+
+### 清理旧版重复安装
+
+如果曾按旧版 README 同时安装了两套，先确认下面 4 个顶层目录确实来自本仓库，再将它们移出技能扫描目录：
+
+```bash
+SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
+BACKUP_DIR="${CODEX_HOME:-$HOME/.codex}/skill-backups/chat-legacy-$(date +%Y%m%d-%H%M%S)"
+
+mkdir -p "$BACKUP_DIR"
+for skill in work chat-deep chat-init chat-explore; do
+  if [ -d "$SKILLS_DIR/$skill" ]; then
+    mv "$SKILLS_DIR/$skill" "$BACKUP_DIR/$skill"
+  fi
+done
+```
+
+这里使用移动和备份而不是直接删除，避免覆盖用户修改。保留 `skills/chat/` 下的套件即可；备份目录位于 `skills/` 之外，不会再被发现。
+
+最后可以检查是否仍有同名技能文件：
+
+```bash
+SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"
+find "$SKILLS_DIR" -name SKILL.md -print | sort
+```
+
+列表中本套件的每个技能应只出现一次。如果 Codex 已经运行，清理或更新后新开一个任务，以确保技能列表和元数据被重新加载。
 
 ## 行为评测
 
