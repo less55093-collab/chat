@@ -103,7 +103,7 @@ When an experiment is among the strongest paths, define enough to judge it:
 - rollback or shutoff
 - post-result recommendation
 
-Do not call a broad staged build or irreversible rollout an experiment. A chosen experiment still needs a confirmed `$chat` handoff and explicit `$work` before execution.
+Do not call a broad staged build or irreversible rollout an experiment. A product experiment affecting users, data, traffic, pricing, cost, live services, or external state needs a separately confirmed Product Experiment Capsule and explicit `$work` before execution; broad experimental latitude is not enough.
 
 ## Output Shape
 

@@ -198,7 +198,7 @@ The conclusion must state:
 
 The recommendation may be to build, reduce, redesign, run a reversible experiment, reuse an existing solution, or not build. If evidence contradicts the user's requested solution, explain the product consequence directly. Do not silently convert the recommendation into the selected direction.
 
-When an experiment is the best next step, define the full Experiment Capsule from `TASK_CAPSULE_SCHEMA.md`, including hypothesis, bounded cohort or fixture, success and failure signals, observation window, guardrails, rollback, result recording, and the decision that remains with the user.
+When an experiment is the best next step, distinguish a local or sandboxed implementation probe from a product experiment. Any experiment affecting users, data, traffic, pricing, cost, live services, or external state needs a separately confirmed Product Experiment Capsule from `TASK_CAPSULE_SCHEMA.md`, including hypothesis, bounded cohort, success and failure signals, observation window, guardrails, rollback, result recording, and the decision that remains with the user.
 
 ## Research Brief
 
@@ -232,7 +232,7 @@ Write one primary brief unless the user asks for another artifact:
 [Smallest step that can change the decision.]
 
 ## Work Handoff
-[Confirmed Outcome Frame, Product Decision Check, Plan Capsule, Task Capsules, and applicable conditional sections from TASK_CAPSULE_SCHEMA.md.]
+[Decision Receipt plus a Compact Execution Capsule or Stateful Execution Plan, with applicable conditional sections from TASK_CAPSULE_SCHEMA.md.]
 
 ## Rerun Inputs
 [Date, versions, queries, source constraints, tools, and artifact paths needed to reproduce or refresh the research.]
@@ -244,14 +244,15 @@ Keep source dumps in `SOURCES.md`. Cite factual external claims, quote sparingly
 
 A `$work`-ready handoff must follow root `TASK_CAPSULE_SCHEMA.md` and include:
 
+- the latest applicable confirmed Decision Receipt; a draft or superseded receipt is not executable
 - Outcome Frame and Product Decision Check for the user-selected direction
-- core Plan Capsule and ordered Task Capsules
+- a Compact Execution Capsule for one atomic low-risk task, or a Stateful Execution Plan with core Plan Capsule and ordered Task Capsules
 - Real-World Readiness when actual accounts, services, devices, data, or deployment matter
 - Reuse Decision and task-level reuse boundaries for research-backed or tool-like work
-- Experiment Capsule when an experiment is selected
+- a separately confirmed Product Experiment Capsule when real users, data, traffic, pricing, cost, live services, or external state are exposed
 - execution mode, topology, verification map, Delivery truth, and plan quality check
 
-If the user has not chosen the direction, label the handoff as a draft and ask for the decision. Do not claim it is ready for `$work`.
+If the user has not chosen the direction, label the Decision Receipt as `draft` and ask for the decision. Do not claim it is ready for `$work` or silently promote it during handoff formatting.
 
 Research may recommend another implementation, but neither further alternative research nor implementation is automatically authorized by a failed path. State the next decision and wait for the user where their direction choice is required.
 

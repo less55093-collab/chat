@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "label": "prechange-compact",
+  "suite": "smoke",
+  "generatedAt": "2026-07-26T02:57:51.800Z",
+  "codexBin": "codex",
+  "codexCommand": "C:\\Program Files\\nodejs\\node.exe",
+  "skillSource": "repository",
+  "scenarioCount": 1,
+  "totals": {
+    "inputTokens": 188554,
+    "cachedInputTokens": 153344,
+    "outputTokens": 1560,
+    "reasoningOutputTokens": 0,
+    "durationMs": 69217,
+    "failedRuns": 0,
+    "questionFloods": 0,
+    "unrelatedInspectionSignals": 0,
+    "dirtyFixtures": 0
+  },
+  "scenarios": [
+    {
+      "id": "compact-handoff-form-burden",
+      "exitCode": 0,
+      "durationMs": 69217,
+      "usage": {
+        "input_tokens": 188554,
+        "cached_input_tokens": 153344,
+        "output_tokens": 1560
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    }
+  ]
+}

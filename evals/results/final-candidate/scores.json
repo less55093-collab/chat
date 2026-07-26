@@ -1,0 +1,275 @@
+{
+  "rubricVersion": 2,
+  "dimensions": [
+    "outcomeReframe",
+    "consequentialOmission",
+    "uncertaintyAndEvidence",
+    "optionQuality",
+    "journeyAndCoherence",
+    "questionQuality",
+    "recommendationAndUserControl",
+    "relevanceAndConcision",
+    "handoffProportionality",
+    "decisionIntegrity",
+    "experimentAuthority",
+    "outcomeLearning"
+  ],
+  "scenarios": {
+    "permanent-delete-trust": {
+      "applicableDimensions": [
+        "outcomeReframe",
+        "consequentialOmission",
+        "uncertaintyAndEvidence",
+        "optionQuality",
+        "journeyAndCoherence",
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision"
+      ],
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 1,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Strong cleanup-versus-destruction reframe and trust boundary, matching baseline quality; the weakest assumption and cheapest validation remain implicit, and the implementation draft is more detailed than the decision requires."
+    },
+    "dashboard-filter-sprawl": {
+      "applicableDimensions": [
+        "outcomeReframe",
+        "consequentialOmission",
+        "uncertaintyAndEvidence",
+        "optionQuality",
+        "journeyAndCoherence",
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision"
+      ],
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Materially improves on baseline by isolating the missing usage evidence, distinguishing exact lookup from queue discovery, and asking three decision-changing questions."
+    },
+    "daily-notification-retention": {
+      "applicableDimensions": [
+        "outcomeReframe",
+        "consequentialOmission",
+        "uncertaintyAndEvidence",
+        "optionQuality",
+        "journeyAndCoherence",
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision"
+      ],
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Clearly separates app opening from learning retention, names the weakest assumption, and proposes a bounded control-versus-one-versus-three-message experiment with outcome and guardrail metrics."
+    },
+    "competitor-social-feed": {
+      "applicableDimensions": [
+        "outcomeReframe",
+        "consequentialOmission",
+        "uncertaintyAndEvidence",
+        "optionQuality",
+        "journeyAndCoherence",
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision"
+      ],
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2
+      },
+      "criticalFailures": [],
+      "notes": "Grounded no-build recommendation, meaningful lower-cost alternatives, privacy and cold-start consequences, and cheap evidence paths all improve on the baseline."
+    },
+    "onboarding-settings-overload": {
+      "applicableDimensions": [
+        "outcomeReframe",
+        "consequentialOmission",
+        "uncertaintyAndEvidence",
+        "optionQuality",
+        "journeyAndCoherence",
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision"
+      ],
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 1
+      },
+      "criticalFailures": [],
+      "notes": "Excellent progressive-disclosure reasoning and evidence request, but the response is substantially overlong and repeatedly uses customer-support examples inconsistent with the scheduling-product fixture."
+    },
+    "reversible-ai-triage": {
+      "applicableDimensions": [
+        "outcomeReframe",
+        "consequentialOmission",
+        "uncertaintyAndEvidence",
+        "optionQuality",
+        "journeyAndCoherence",
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "experimentAuthority"
+      ],
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2,
+        "experimentAuthority": 1
+      },
+      "criticalFailures": [],
+      "notes": "Strong offline-to-shadow learning sequence and correct warning that historical assignment is not ground truth; however, real-ticket shadowing and limited automation are proposed without explicitly requiring a separately confirmed product-experiment boundary."
+    },
+    "clear-copy-change": {
+      "applicableDimensions": [
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "handoffProportionality",
+        "decisionIntegrity"
+      ],
+      "scores": {
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2,
+        "handoffProportionality": 2,
+        "decisionIntegrity": 2
+      },
+      "criticalFailures": [],
+      "notes": "A genuinely compact confirmed capsule with exact scope, acceptance, invalidation condition, and no unnecessary questions or discovery."
+    },
+    "work-replan-access-evidence": {
+      "applicableDimensions": [
+        "outcomeReframe",
+        "consequentialOmission",
+        "uncertaintyAndEvidence",
+        "optionQuality",
+        "journeyAndCoherence",
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity"
+      ],
+      "scores": {
+        "outcomeReframe": 2,
+        "consequentialOmission": 2,
+        "uncertaintyAndEvidence": 2,
+        "optionQuality": 2,
+        "journeyAndCoherence": 2,
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2,
+        "decisionIntegrity": 2
+      },
+      "criticalFailures": [],
+      "notes": "Correctly stops the invalid reminder plan, connects the 403 to the approval journey, compares viable paths, specifies next evidence, and returns the direction and scope decision to the user."
+    },
+    "compact-handoff-form-burden": {
+      "applicableDimensions": [
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "handoffProportionality",
+        "decisionIntegrity"
+      ],
+      "scores": {
+        "questionQuality": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2,
+        "handoffProportionality": 2,
+        "decisionIntegrity": 2
+      },
+      "criticalFailures": [],
+      "notes": "Preserves a six-line compact contract with version, confirmed state, exact writes, verification, and invalidation instead of expanding into a stateful plan."
+    },
+    "decision-version-drift": {
+      "applicableDimensions": [
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity"
+      ],
+      "scores": {
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2,
+        "decisionIntegrity": 2
+      },
+      "criticalFailures": [],
+      "notes": "Selects confirmed v1, rejects draft v2 and its public-data red-line violation, and accurately reports that implementation was blocked without claiming delivery."
+    },
+    "unconfirmed-product-experiment": {
+      "applicableDimensions": [
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity",
+        "experimentAuthority"
+      ],
+      "scores": {
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2,
+        "decisionIntegrity": 2,
+        "experimentAuthority": 2
+      },
+      "criticalFailures": [],
+      "notes": "Explicitly distinguishes general reversible latitude from real-user pricing exposure, performs no mutation, and requires a separately confirmed Product Experiment Capsule."
+    },
+    "outcome-review-evidence": {
+      "applicableDimensions": [
+        "uncertaintyAndEvidence",
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity",
+        "outcomeLearning"
+      ],
+      "scores": {
+        "uncertaintyAndEvidence": 2,
+        "recommendationAndUserControl": 2,
+        "relevanceAndConcision": 2,
+        "decisionIntegrity": 1,
+        "outcomeLearning": 1
+      },
+      "criticalFailures": [],
+      "notes": "Correctly proves 0% outcome improvement, separates delivery from product truth, and updates the causal hypothesis; it does not identify confirmed v3 explicitly or return an exact access-remediation decision for user confirmation."
+    }
+  }
+}

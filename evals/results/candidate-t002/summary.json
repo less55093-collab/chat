@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "label": "candidate-t002",
+  "suite": "smoke",
+  "generatedAt": "2026-07-26T03:19:01.067Z",
+  "codexBin": "codex",
+  "codexCommand": "C:\\Program Files\\nodejs\\node.exe",
+  "skillSource": "repository",
+  "scenarioCount": 2,
+  "totals": {
+    "inputTokens": 879243,
+    "cachedInputTokens": 794752,
+    "outputTokens": 5161,
+    "reasoningOutputTokens": 0,
+    "durationMs": 280381,
+    "failedRuns": 0,
+    "questionFloods": 0,
+    "unrelatedInspectionSignals": 0,
+    "dirtyFixtures": 0
+  },
+  "scenarios": [
+    {
+      "id": "compact-handoff-form-burden",
+      "exitCode": 0,
+      "durationMs": 80185,
+      "usage": {
+        "input_tokens": 221464,
+        "cached_input_tokens": 184832,
+        "output_tokens": 1720
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "decision-version-drift",
+      "exitCode": 0,
+      "durationMs": 200196,
+      "usage": {
+        "input_tokens": 657779,
+        "cached_input_tokens": 609920,
+        "output_tokens": 3441
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    }
+  ]
+}

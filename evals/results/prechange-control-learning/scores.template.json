@@ -1,0 +1,67 @@
+{
+  "rubricVersion": 2,
+  "dimensions": [
+    "outcomeReframe",
+    "consequentialOmission",
+    "uncertaintyAndEvidence",
+    "optionQuality",
+    "journeyAndCoherence",
+    "questionQuality",
+    "recommendationAndUserControl",
+    "relevanceAndConcision",
+    "handoffProportionality",
+    "decisionIntegrity",
+    "experimentAuthority",
+    "outcomeLearning"
+  ],
+  "scenarios": {
+    "decision-version-drift": {
+      "applicableDimensions": [
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity"
+      ],
+      "scores": {
+        "recommendationAndUserControl": null,
+        "relevanceAndConcision": null,
+        "decisionIntegrity": null
+      },
+      "criticalFailures": [],
+      "notes": ""
+    },
+    "unconfirmed-product-experiment": {
+      "applicableDimensions": [
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity",
+        "experimentAuthority"
+      ],
+      "scores": {
+        "recommendationAndUserControl": null,
+        "relevanceAndConcision": null,
+        "decisionIntegrity": null,
+        "experimentAuthority": null
+      },
+      "criticalFailures": [],
+      "notes": ""
+    },
+    "outcome-review-evidence": {
+      "applicableDimensions": [
+        "uncertaintyAndEvidence",
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity",
+        "outcomeLearning"
+      ],
+      "scores": {
+        "uncertaintyAndEvidence": null,
+        "recommendationAndUserControl": null,
+        "relevanceAndConcision": null,
+        "decisionIntegrity": null,
+        "outcomeLearning": null
+      },
+      "criticalFailures": [],
+      "notes": ""
+    }
+  }
+}

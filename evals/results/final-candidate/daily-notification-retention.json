@@ -1,0 +1,64 @@
+{
+  "scenarioId": "daily-notification-retention",
+  "skill": "chat",
+  "label": "final-candidate",
+  "startedAt": "2026-07-26T04:05:38.338Z",
+  "durationMs": 87179,
+  "exit": {
+    "code": 0,
+    "signal": null,
+    "timedOut": false,
+    "spawnError": null
+  },
+  "usage": {
+    "input_tokens": 91878,
+    "cached_input_tokens": 15872,
+    "output_tokens": 1859
+  },
+  "itemTypes": {
+    "error": 3,
+    "reasoning": 2,
+    "agent_message": 2,
+    "command_execution": 1
+  },
+  "commands": [
+    {
+      "command": "powershell.exe -Command \"Get-Content -Raw '.agents/skills/chat/SKILL.md'\"",
+      "status": "completed",
+      "exitCode": 0
+    }
+  ],
+  "checks": {
+    "questionCount": 3,
+    "questionFlood": false,
+    "outcomeSignal": true,
+    "omissionSignal": false,
+    "uncertaintySignal": true,
+    "noBuildSignal": false,
+    "experimentSignal": true,
+    "userDecisionSignal": false,
+    "unrelatedInspectionSignal": false,
+    "fixtureStayedClean": true
+  },
+  "fixtureStatusAfterRun": "",
+  "finalResponse": "我不建议直接上线“连续两天未打开后，每天推送，直到回来”。它可能短期抬高打开率，但也容易造成通知疲劳、退订甚至卸载，而且“打开 App”不等于学习留存。\n\n**建议方向**\n\n把它设计成一个**有限、分层、可验证的学习召回旅程**：\n\n- **目标**：用户重新产生一次有效学习，并在之后 7 天继续学习，而不是只打开 App。\n- **触发**：连续 48 小时没有有效学习行为；“有效学习”可定义为完成一节、完成一次练习或学习达到一定时长。\n- **适用人群**：近期有过学习投入、存在未完成课程或学习计划的用户。排除新注册未形成意图、已完成课程、关闭营销通知或处于冷却期的用户。\n- **推送节奏**：7 天内最多 3 次，例如第 2、4、7 天；仍未回来则停止，并进入 14–30 天冷却期。\n- **停止条件**：用户打开 App 后停止当前序列；是否召回成功则以完成有效学习判断。\n- **内容策略**：直接承接用户进度并深链到下一步，如“上次学到第 6 节，继续完成剩余 8 分钟”。避免内疚、焦虑或连续重复文案。\n- **发送控制**：按照用户时区和惯常学习时段发送，同时纳入全局 push 频控、静默时段、去重和幂等控制。\n\n**验证方案**\n\n建议先做小流量随机实验，而不是全量发布：\n\n- 对照组：不增加召回 push。\n- 实验组 A：48 小时后只发送一次。\n- 实验组 B：最多三次的召回序列。\n- 核心指标：72 小时内有效学习召回率、召回后 7 日学习留存。\n- 辅助指标：学习时长、课程完成率、打开率。\n- 护栏指标：通知关闭率、卸载率、退订率及投诉率。\n- 回滚条件：实验组有效学习没有显著提升，或通知关闭、卸载等指标明显恶化。\n\n最弱的假设是“所有两天未打开的用户都需要持续提醒”。最便宜的验证方式是先比较“单次提醒”和“三次有限序列”，而不是验证无限期日推。\n\n需要先确认三个决定方案形态的问题：\n\n1. 你们真正希望提升的是整体 D7/D30 留存，还是流失用户在 7 天内恢复一次有效学习？\n2. 目前是否能识别完成课程、练习或学习时长等有效学习事件，以及用户惯常学习时段？\n3. App 是否还有签到、活动、课程更新等其他 push，并且已有全局频控和退订数据？",
+  "earlierAgentMessages": [
+    "我会用 `$chat` 先把目标、风险和最小可验证方案梳理清楚，不改代码。"
+  ],
+  "stderrExcerpt": [
+    "Reading additional input from stdin...",
+    "2026-07-26T04:05:38.445045Z  WARN codex_core::plugins::startup_sync: startup remote plugin sync failed; will retry on next app-server start error=chatgpt authentication required to sync remote plugins; api key auth is not supported",
+    "2026-07-26T04:05:38.449948Z  WARN codex_core::config::agent_roles: Ignoring malformed agent role definition: agent role file at C:\\Users\\29315\\.codex\\agents\\docs-researcher.toml must define a non-empty `name`",
+    "2026-07-26T04:05:38.450352Z  WARN codex_core::config::agent_roles: Ignoring malformed agent role definition: agent role file at C:\\Users\\29315\\.codex\\agents\\explorer.toml must define a non-empty `name`",
+    "2026-07-26T04:05:38.450761Z  WARN codex_core::config::agent_roles: Ignoring malformed agent role definition: agent role file at C:\\Users\\29315\\.codex\\agents\\reviewer.toml must define a non-empty `name`",
+    "2026-07-26T04:05:38.488646Z  WARN codex_core_skills::loader: ignoring C:\\Users\\29315\\.codex\\skills\\everything-claude-code\\brand-voice\\agents\\openai.yaml: invalid openai.yaml: deserializing from YAML containing more than one document is not supported",
+    "2026-07-26T04:05:38.498647Z  WARN codex_core_skills::loader: ignoring C:\\Users\\29315\\.codex\\skills\\everything-claude-code\\mcp-server-patterns\\agents\\openai.yaml: invalid openai.yaml: deserializing from YAML containing more than one document is not supported",
+    "2026-07-26T04:05:38.665992Z  WARN codex_protocol::openai_models: Model personality requested but model_messages is missing, falling back to base instructions. model=gpt-5.6-sol personality=pragmatic",
+    "2026-07-26T04:05:38.672535Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell",
+    "2026-07-26T04:05:39.302403Z  WARN codex_core::plugins::manifest: ignoring interface.defaultPrompt[0]: prompt must be at most 128 characters path=C:\\Users\\29315\\.codex\\.tmp\\plugins\\plugins\\ngs-analysis\\.codex-plugin/plugin.json",
+    "2026-07-26T04:05:48.453398Z  WARN codex_core::plugins::manager: failed to warm featured plugin ids cache error=failed to send remote plugin sync request to https://chatgpt.com/backend-api/plugins/featured: error sending request for url (https://chatgpt.com/backend-api/plugins/featured?platform=codex)",
+    "2026-07-26T04:05:53.283984Z  WARN codex_protocol::openai_models: Model personality requested but model_messages is missing, falling back to base instructions. model=gpt-5.6-sol personality=pragmatic",
+    "2026-07-26T04:06:55.461184Z  WARN codex_protocol::openai_models: Model personality requested but model_messages is missing, falling back to base instructions. model=gpt-5.6-sol personality=pragmatic"
+  ],
+  "invalidStdoutLines": []
+}

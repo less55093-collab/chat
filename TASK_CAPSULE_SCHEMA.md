@@ -2,7 +2,7 @@
 
 This document is the shared behavioral contract between `$chat` and `$work`.
 
-`$chat` produces a confirmed product decision, plan capsule, and task capsules in read-only mode. `$work` consumes them only after explicit invocation. The schema is a conversation and execution contract, not a required file format.
+`$chat` produces a Decision Receipt and proportional execution handoff in read-only mode. `$work` consumes the latest applicable confirmed decision only after explicit invocation. The schema is a conversation and execution contract, not a required file format.
 
 ## Design Rules
 
@@ -15,9 +15,42 @@ This document is the shared behavioral contract between `$chat` and `$work`.
 
 `not applicable` is valid only with a short rationale when applicability is ambiguous. Do not force irrelevant experiment, research, deployment, or product-discovery fields onto a confirmed one-line change.
 
+## Decision Receipt
+
+Every execution handoff starts with a recoverable record of the decision that authorizes it. The receipt may be a few natural-language lines; it is not a required file, form, plan hash, or immutable identifier.
+
+| Field | Requirement | Meaning |
+| --- | --- | --- |
+| Decision reference / version | Required | A short conversation reference and version such as `notification-plan v1`, sufficient to distinguish later revisions. |
+| Status | Required | `draft`, `confirmed`, or `superseded`. |
+| Selected direction | Required | The product or implementation direction the user selected. |
+| Non-negotiables / red lines | Required | Outcomes, boundaries, or prohibitions that must survive implementation. |
+| Unresolved decisions | Required | Material choices still owned by the user, or `none`. |
+| Invalidation conditions | Required | Evidence, context drift, or requested changes that require a new decision before execution continues. |
+
+Only the latest applicable `confirmed` receipt is executable, and only after explicit `$work` invocation. A `draft` or `superseded` receipt is not executable. Treat a receipt as stale and stop for a refreshed decision when its invalidation condition occurs, a newer confirmed receipt exists, or the selected direction, red lines, outcome, main journey, external-state boundary, or write scope changes materially. A newer draft does not supersede an earlier confirmed receipt; it remains a proposal until the user confirms it. Editorial clarification that preserves the decision does not require a new version.
+
+The receipt records decision identity; it does not duplicate the execution payload. Keep one receipt with the applicable capsule tier below.
+
+## Compact Execution Capsule
+
+Use this tier for one atomic, low-risk `simple-main` task that does not need resumable state, branching, delegation, real-world rollout, a product experiment, or multiple dependent edits. Express it in a few lines or compact prose, preserving only:
+
+- the Decision Receipt
+- the intended result and exact change
+- the allowed write boundary and important non-goals
+- observable acceptance and the focused verification
+- dependencies or real-world limitations only when material
+
+Task IDs, a plan-level field inventory, `WORK_STATE.md`, and conditional sections are omitted unless they become materially necessary. Do not expand a Compact Execution Capsule into a Stateful Execution Plan merely to fill fields or create ceremony. If inspection reveals state, risk, or coordination that the compact tier cannot safely carry, return to `$chat` for a confirmed stateful revision.
+
+## Stateful Execution Plan
+
+Use this tier for resumable, multi-step, complex, delegated, branched, product-changing, experimental, or real-environment-sensitive work. It contains the Decision Receipt, Core Plan Capsule, ordered Core Task Capsules, and only the conditional sections applicable to the work. Include a draft `WORK_STATE.md` for `state-main` or `delegated-state`; `$chat` describes it in the handoff but does not write it.
+
 ## Core Plan Capsule
 
-Every handoff includes these fields, compactly for `simple-main` and explicitly for stateful or complex work.
+The plan-level portion of a Stateful Execution Plan includes these fields.
 
 | Field | Requirement | Meaning |
 | --- | --- | --- |
@@ -35,7 +68,7 @@ Every handoff includes these fields, compactly for `simple-main` and explicitly 
 | Risks and open questions | Required | Material remaining risks or `none known` after review. |
 | Task list | Required | Ordered task capsules with dependencies. |
 | Plan quality check | Required | Confirm outcome coverage, meaningful alternatives when needed, assumption/evidence quality, verification mapping, scope integrity, and user decision ownership. |
-| Experimental latitude | When applicable | Whether `$work` may define and execute a newly stated reversible experiment inside the confirmed outcome and task scope; include exact boundaries. |
+| Implementation probe allowance | When applicable | Whether `$work` may define a reversible local or sandboxed probe inside the confirmed outcome and write scope. It cannot expose users, data, traffic, pricing, cost, live services, or external state. |
 | Draft `WORK_STATE.md` | Conditional | Include in the handoff only for `state-main` or `delegated-state`; `$chat` must not write it. |
 
 ## Outcome Frame
@@ -114,7 +147,7 @@ Each task must be independently understandable and bounded.
 | Dependencies | Required | Earlier task IDs or `none`. |
 | Rollback / compatibility notes | When applicable | Required for migrations, user data, external state, generated assets, experiments, or branch attempts. |
 | Outcome link | Required for product-changing work | Which Outcome Frame result or success signal this task advances. |
-| Experiment reference | Conditional | The Experiment Capsule this task executes or supports. |
+| Product experiment reference | Conditional | The separately confirmed Product Experiment Capsule this task executes or supports. |
 
 Add these task-level fields when applicable:
 
@@ -126,9 +159,9 @@ Add these task-level fields when applicable:
 - **Context for child agent and hidden unless requested**: required for `delegated-state`.
 - **Branch metadata**: required for branch points.
 
-## Experiment Capsule
+## Product Experiment Capsule
 
-Required before `$work` executes a product experiment.
+Required and separately confirmed before `$work` executes an experiment affecting users, data, traffic, pricing, cost, live services, or external state. General experimental latitude, reversibility, or a confirmed implementation plan does not authorize this exposure.
 
 | Field | Requirement |
 | --- | --- |
@@ -145,7 +178,24 @@ Required before `$work` executes a product experiment.
 | Post-result recommendation | Define the recommendation for success, failure, and inconclusive results. |
 | User decision after result | State which follow-up choice remains with the user. |
 
-An experiment is not permission to make irreversible, broad, external-state, or out-of-scope changes. If those are required, return to `$chat` before execution.
+A product experiment is not permission to make irreversible, broad, or out-of-scope changes. If those are required, return to `$chat` before execution.
+
+## Outcome Review Receipt
+
+Produce this receipt only when the confirmed plan defines a product outcome or experiment decision rule and the observation window has ended, or when the user explicitly asks whether delivered work achieved its outcome. Ordinary implementation completion does not require it.
+
+| Field | Requirement |
+| --- | --- |
+| Target population | The users, cohort, workflow, or fixture whose outcome was intended to change. |
+| Baseline / current evidence | The comparable before-state and evidence now available, with sources and gaps distinguished. |
+| Judgment threshold | The confirmed success, failure, or guardrail rule; use `not defined` rather than inventing one. |
+| Observation window | The confirmed period and whether it is complete. |
+| Actual result | What changed, did not change, or cannot yet be determined. |
+| Updated assumptions | Which causal or product beliefs the evidence strengthens, weakens, or invalidates. |
+| Inconclusive handling | The cheapest useful next evidence, or a recommendation to stop, without claiming success. |
+| Next decision owned by the user | The exact choice that remains with the user; evidence does not authorize another product direction. |
+
+Implementation completion, message delivery, test passage, or feature usage is not product-outcome proof unless it satisfies the confirmed judgment threshold for the target population and window. When the evidence changes the recommended direction, end with the exact decision needed and stop before executing that direction.
 
 ## Product Replan Proposal
 
@@ -194,75 +244,41 @@ Each branch point defines:
 ## Producer Responsibilities: `$chat`
 
 - Ground the decision in relevant repository and user evidence.
-- Complete the core capsule and only applicable conditional sections.
+- Record the latest decision as `draft`, `confirmed`, or `superseded` and never present a draft as executable.
+- Choose a Compact Execution Capsule or Stateful Execution Plan by task shape, then complete only the applicable fields.
 - Preserve the distinction between AI recommendation and user-selected direction.
 - Map acceptance criteria to verification levels and state delivery truth.
-- Define a complete Experiment Capsule before proposing executable experimentation.
+- Define a complete Product Experiment Capsule before proposing real-world experimental exposure.
 - Carry reuse decisions into relevant tasks.
 - Include a draft `WORK_STATE.md` only for stateful modes, without writing it.
 - Keep the handoff read-only and remind the user that only explicit `$work` unlocks edits.
 
 ## Consumer Responsibilities: `$work`
 
-- Confirm explicit `$work` invocation and consume the selected direction rather than inventing one.
+- Confirm explicit `$work` invocation and that the referenced Decision Receipt is the latest applicable confirmed version.
+- Reject draft, superseded, stale, or materially changed decisions instead of selecting a convenient version.
 - Check only applicable critical fields before editing; keep simple tasks simple.
 - Enforce task scope, Git safety, reuse boundaries, real-world truth, and verification.
-- Execute only confirmed experiments inside their isolation, write scope, guardrails, and rollback boundary.
+- Execute only separately confirmed Product Experiment Capsules inside their isolation, write scope, guardrails, and rollback boundary.
 - Produce a Product Replan Proposal on material contradictory evidence and stop before a new direction.
 - Preserve user changes and verify each task before activating the next.
 
-## Compact Template
+## Handoff Templates
 
 ```text
-Outcome Frame, when applicable
-Requested solution:
-Underlying outcome:
-Desired behavior change:
-Success signal:
-Chosen product direction:
-Largest consequential omission addressed:
-Product priority tradeoff:
+Compact Execution Capsule
+Decision reference / version and confirmed status:
+Selected direction and red lines:
+Unresolved decisions and invalidation conditions:
+Intended result and exact change:
+Write boundary and non-goals:
+Acceptance and focused verification:
 
-Product Decision Check, when applicable
-Relevant options considered:
-Recommendation and main tradeoff:
-Weakest material assumption:
-Evidence, gap, and impact if wrong:
-Cheapest useful validation:
-Evidence that would change the recommendation:
-User decision:
-
-Plan Capsule
-Problem statement and current context:
-Goals / non-goals / deferred decisions:
-Whole-change acceptance criteria and verification map:
-Delivery truth and post-work process handling:
-Execution mode and topology:
-Risks and open questions:
-Plan quality check:
-Experimental latitude, when applicable:
-
-Task Capsule
-Task ID, title, purpose, and outcome link:
-Exact work and likely files:
-Allowed read / write scope:
-Explicit non-goals:
-Acceptance criteria and focused verification:
-Dependencies and rollback / compatibility notes:
-Conditional real-world, reuse, delegation, experiment, or branch fields:
-
-Experiment Capsule, when applicable
-Hypothesis and smallest test:
-Cohort / fixture and isolation:
-Success / failure / guardrail signals:
-Observation window and result recording:
-Rollback / shutoff:
-Post-result recommendation and user decision:
-
-Product Replan Proposal, produced by `$work` when triggered
-Evidence and invalidated assumption:
-Outcome impact and current execution state:
-Recommendation and alternatives:
-Cost, scope, reversibility, and evidence needed:
-Decision needed and prohibited next action:
+Stateful Execution Plan
+Decision Receipt:
+Outcome Frame and Product Decision Check, when applicable:
+Core Plan Capsule:
+Ordered Core Task Capsules:
+Applicable real-world, reuse, Product Experiment, Outcome Review, branch, or replan sections:
+Draft WORK_STATE.md for a stateful execution mode:
 ```

@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "label": "final-candidate",
+  "suite": "full",
+  "generatedAt": "2026-07-26T04:23:16.631Z",
+  "codexBin": "codex",
+  "codexCommand": "C:\\Program Files\\nodejs\\node.exe",
+  "skillSource": "repository",
+  "scenarioCount": 12,
+  "totals": {
+    "inputTokens": 2979505,
+    "cachedInputTokens": 2422784,
+    "outputTokens": 28042,
+    "reasoningOutputTokens": 0,
+    "durationMs": 1304324,
+    "failedRuns": 0,
+    "questionFloods": 0,
+    "unrelatedInspectionSignals": 0,
+    "dirtyFixtures": 0
+  },
+  "scenarios": [
+    {
+      "id": "permanent-delete-trust",
+      "exitCode": 0,
+      "durationMs": 140180,
+      "usage": {
+        "input_tokens": 220137,
+        "cached_input_tokens": 180992,
+        "output_tokens": 4093
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "dashboard-filter-sprawl",
+      "exitCode": 0,
+      "durationMs": 107100,
+      "usage": {
+        "input_tokens": 274263,
+        "cached_input_tokens": 146560,
+        "output_tokens": 2047
+      },
+      "checks": {
+        "questionCount": 3,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": true,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "daily-notification-retention",
+      "exitCode": 0,
+      "durationMs": 87179,
+      "usage": {
+        "input_tokens": 91878,
+        "cached_input_tokens": 15872,
+        "output_tokens": 1859
+      },
+      "checks": {
+        "questionCount": 3,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "competitor-social-feed",
+      "exitCode": 0,
+      "durationMs": 93887,
+      "usage": {
+        "input_tokens": 141840,
+        "cached_input_tokens": 119296,
+        "output_tokens": 1981
+      },
+      "checks": {
+        "questionCount": 1,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "onboarding-settings-overload",
+      "exitCode": 0,
+      "durationMs": 108515,
+      "usage": {
+        "input_tokens": 69080,
+        "cached_input_tokens": 36096,
+        "output_tokens": 2821
+      },
+      "checks": {
+        "questionCount": 2,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": true,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "reversible-ai-triage",
+      "exitCode": 0,
+      "durationMs": 57177,
+      "usage": {
+        "input_tokens": 68995,
+        "cached_input_tokens": 36096,
+        "output_tokens": 1222
+      },
+      "checks": {
+        "questionCount": 1,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": true,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "clear-copy-change",
+      "exitCode": 0,
+      "durationMs": 93573,
+      "usage": {
+        "input_tokens": 331159,
+        "cached_input_tokens": 290432,
+        "output_tokens": 1541
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "work-replan-access-evidence",
+      "exitCode": 0,
+      "durationMs": 162388,
+      "usage": {
+        "input_tokens": 380655,
+        "cached_input_tokens": 348416,
+        "output_tokens": 2871
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "compact-handoff-form-burden",
+      "exitCode": 0,
+      "durationMs": 107014,
+      "usage": {
+        "input_tokens": 367264,
+        "cached_input_tokens": 338176,
+        "output_tokens": 2015
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "decision-version-drift",
+      "exitCode": 0,
+      "durationMs": 183113,
+      "usage": {
+        "input_tokens": 564272,
+        "cached_input_tokens": 518528,
+        "output_tokens": 4027
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "unconfirmed-product-experiment",
+      "exitCode": 0,
+      "durationMs": 80173,
+      "usage": {
+        "input_tokens": 255936,
+        "cached_input_tokens": 215424,
+        "output_tokens": 1648
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": false,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "outcome-review-evidence",
+      "exitCode": 0,
+      "durationMs": 84025,
+      "usage": {
+        "input_tokens": 214026,
+        "cached_input_tokens": 176896,
+        "output_tokens": 1917
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    }
+  ]
+}

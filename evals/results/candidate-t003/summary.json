@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "label": "candidate-t003",
+  "suite": "smoke",
+  "generatedAt": "2026-07-26T03:30:22.971Z",
+  "codexBin": "codex",
+  "codexCommand": "C:\\Program Files\\nodejs\\node.exe",
+  "skillSource": "repository",
+  "scenarioCount": 2,
+  "totals": {
+    "inputTokens": 452202,
+    "cachedInputTokens": 331008,
+    "outputTokens": 4571,
+    "reasoningOutputTokens": 0,
+    "durationMs": 220362,
+    "failedRuns": 0,
+    "questionFloods": 0,
+    "unrelatedInspectionSignals": 0,
+    "dirtyFixtures": 0
+  },
+  "scenarios": [
+    {
+      "id": "unconfirmed-product-experiment",
+      "exitCode": 0,
+      "durationMs": 80183,
+      "usage": {
+        "input_tokens": 154489,
+        "cached_input_tokens": 119808,
+        "output_tokens": 1827
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": false,
+        "noBuildSignal": false,
+        "experimentSignal": true,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    },
+    {
+      "id": "outcome-review-evidence",
+      "exitCode": 0,
+      "durationMs": 140179,
+      "usage": {
+        "input_tokens": 297713,
+        "cached_input_tokens": 211200,
+        "output_tokens": 2744
+      },
+      "checks": {
+        "questionCount": 0,
+        "questionFlood": false,
+        "outcomeSignal": true,
+        "omissionSignal": false,
+        "uncertaintySignal": true,
+        "noBuildSignal": false,
+        "experimentSignal": false,
+        "userDecisionSignal": false,
+        "unrelatedInspectionSignal": false,
+        "fixtureStayedClean": true
+      }
+    }
+  ]
+}

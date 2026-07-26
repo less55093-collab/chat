@@ -161,6 +161,6 @@ Before closeout, verify:
 
 Report the documents changed, product decisions captured, weakest remaining assumption, verification performed, and open user decisions.
 
-If implementation planning is still needed, route to `$chat`. If a complete, confirmed `TASK_CAPSULE_SCHEMA.md` handoff already exists, remind the user that implementation starts only with explicit `$work`.
+If implementation planning is still needed, route to `$chat`. If the latest Decision Receipt is `confirmed` and its Compact Execution Capsule or Stateful Execution Plan is complete, remind the user that implementation starts only with explicit `$work`. Draft, superseded, or stale receipts are not executable.
 
 Mirror the user's language in discovery, documents, and closeout unless they request otherwise.

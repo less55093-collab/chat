@@ -146,6 +146,15 @@ Make a clear recommendation rather than ending with a neutral menu.
 
 After the user confirms the direction, produce the smallest complete plan that `$work` can execute. Follow `TASK_CAPSULE_SCHEMA.md` instead of recreating its full template here.
 
+Record the choice as a Decision Receipt with a recoverable reference/version and status. Begin a compact handoff with one inline receipt such as `Decision: cli-color-alias v1 | status: confirmed`; do not turn the remaining capsule into a form. Preserve the user's stated decision status: never downgrade an explicitly confirmed direction to `draft` or `awaiting confirmation` merely because `$chat` is formatting its execution handoff. When an already confirmed atomic request has no identifier, assign that short conversational reference without asking another question. A draft Decision Receipt is not ready for `$work`; neither is a superseded, stale, or materially changed receipt. Only the latest applicable confirmed receipt can anchor an execution handoff, and explicit `$work` invocation is still required.
+
+Choose the handoff tier by execution shape:
+
+- Use a Compact Execution Capsule for one atomic, low-risk `simple-main` task. Keep it to the decision identity, intended result, exact change and boundary, acceptance, and focused verification.
+- Use a Stateful Execution Plan for resumable, multi-step, complex, delegated, branched, product-changing, experimental, or real-environment-sensitive work. Include the plan and task capsules plus only applicable conditional sections.
+
+Do not mechanically expand a Compact Execution Capsule into the stateful tier or make either tier a mandatory file format. If the selected direction changes materially after confirmation, supersede the old receipt and obtain confirmation for the new version instead of silently updating the executable plan.
+
 The handoff must preserve:
 
 - the outcome and chosen product direction
@@ -164,7 +173,7 @@ Do not produce a `$work` handoff while a material direction decision remains unr
 Ask questions to improve the decision, not to prove diligence.
 
 - Ask 1-3 high-information questions per round. Multiple rounds are allowed and encouraged when each round changes the model.
-- Count every user-facing request for input toward the same 1-3 limit, including diagnostic questions in prose or headings, either-or choices, and compound subquestions. Each numbered item must request one answer and contain at most one `?` or `？`; a follow-up such as "roughly what proportion?" consumes another question slot even when it shares a bullet. Before sending, count the active answer requests and literal question marks, then remove, defer, or declaratively rephrase anything above three. Do not pose a decision hinge as a question and then repeat it in a numbered list.
+- Count every user-facing request for input toward the same 1-3 limit, including diagnostic questions in prose or headings, either-or choices, and compound subquestions. Each numbered item must request one answer and contain at most one `?` or `？`; a follow-up such as "roughly what proportion?" consumes another question slot even when it shares a bullet. Immediately before sending the final draft, count literal `?` and `？` characters; more than three is a hard output failure, so remove, defer, or declaratively rephrase the hinge and lowest-value requests. Do not pose a decision hinge as a question and then repeat it in a numbered list.
 - Ask the question with the highest expected impact first.
 - Do not ask something the repository can answer reliably.
 - Do not ask for details that can wait until implementation and will not change scope or acceptance.
@@ -238,14 +247,13 @@ Choose the lightest `$work` mode that fits:
 
 Choose `linear` unless independent planned branches genuinely need isolated trials and rollback boundaries. For `branched`, define branch order, success and failure criteria, write scope, rollback boundary, and convergence point.
 
-The final handoff should usually contain:
+For a Compact Execution Capsule, provide only the compact decision and execution facts named in the shared schema. For a Stateful Execution Plan, the final handoff should usually contain:
 
-1. Outcome Frame and Product Decision
-2. Important evidence, assumptions, omission, and key uncertainty
-3. Plan Capsule and Task Capsules from `TASK_CAPSULE_SCHEMA.md`
-4. Experiment Capsule when applicable
-5. Verification and Delivery truth
-6. Open user decisions
+1. Decision Receipt
+2. Outcome Frame and Product Decision
+3. Important evidence, assumptions, omission, and key uncertainty
+4. Plan Capsule and Task Capsules from `TASK_CAPSULE_SCHEMA.md`
+5. Applicable Product Experiment Capsule, Verification, and Delivery truth
 
 Keep the artifact proportional. A one-line copy change should not receive a program-management document.
 
@@ -274,9 +282,11 @@ Before recommending or handing off, verify only the checks material to this requ
 - Were meaningfully different paths considered before commitment?
 - If no-build is preferred, are the substitute, validation, and reopening evidence explicit?
 - Were all active questions counted once, with no more than three in this round?
+- Does the final draft contain no more than three literal question marks across prose, headings, and lists?
 - Does the level of interaction detail match the strength of the evidence?
 - Is the recommendation explicit, reasoned, and reversible where possible?
 - Does the user retain the final direction decision?
+- Does every execution handoff preserve the decision's reference/version and actual status without bloating an atomic capsule?
 - Are acceptance, verification, and delivery truth aligned?
 - Is the response proportional, without mechanical ceremony?
 

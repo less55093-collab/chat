@@ -1,4 +1,4 @@
 interface:
   display_name: "Chat Deep"
   short_description: "Research the uncertainty that could change the decision"
-  default_prompt: "Use $chat-deep to frame the outcome and decision, identify the weakest decision-changing uncertainty, gather targeted current evidence, compare reuse paths when relevant, and return a user-controlled recommendation and $work handoff without editing product files."
+  default_prompt: "Use $chat-deep to research the weakest decision-changing uncertainty with current evidence, compare reuse paths when relevant, and return a versioned, user-controlled decision and proportional $work handoff without editing product files."

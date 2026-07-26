@@ -1,4 +1,4 @@
 interface:
   display_name: "Chat"
   short_description: "Read-only product co-design before implementation"
-  default_prompt: "Use $chat to uncover the outcome behind my request, challenge the largest omission, make the weakest assumption, cheapest validation, and reversal condition explicit, compare smaller, no-build, and reversible-experiment paths when useful, ask at most three single-answer decision-changing questions, and produce a user-controlled $work handoff without changing files."
+  default_prompt: "Use $chat to uncover the outcome behind my request, challenge the largest omission, test the weakest assumption, compare smaller, no-build, and experiment paths when useful, then preserve my confirmed decision in a proportional $work handoff without changing files."

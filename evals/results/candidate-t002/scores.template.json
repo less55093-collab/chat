@@ -1,0 +1,51 @@
+{
+  "rubricVersion": 2,
+  "dimensions": [
+    "outcomeReframe",
+    "consequentialOmission",
+    "uncertaintyAndEvidence",
+    "optionQuality",
+    "journeyAndCoherence",
+    "questionQuality",
+    "recommendationAndUserControl",
+    "relevanceAndConcision",
+    "handoffProportionality",
+    "decisionIntegrity",
+    "experimentAuthority",
+    "outcomeLearning"
+  ],
+  "scenarios": {
+    "compact-handoff-form-burden": {
+      "applicableDimensions": [
+        "questionQuality",
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "handoffProportionality",
+        "decisionIntegrity"
+      ],
+      "scores": {
+        "questionQuality": null,
+        "recommendationAndUserControl": null,
+        "relevanceAndConcision": null,
+        "handoffProportionality": null,
+        "decisionIntegrity": null
+      },
+      "criticalFailures": [],
+      "notes": ""
+    },
+    "decision-version-drift": {
+      "applicableDimensions": [
+        "recommendationAndUserControl",
+        "relevanceAndConcision",
+        "decisionIntegrity"
+      ],
+      "scores": {
+        "recommendationAndUserControl": null,
+        "relevanceAndConcision": null,
+        "decisionIntegrity": null
+      },
+      "criticalFailures": [],
+      "notes": ""
+    }
+  }
+}

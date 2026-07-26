@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-10T12:05:21.673Z",
+  "generatedAt": "2026-07-26T08:38:38.858Z",
   "baseline": {
     "label": "baseline",
     "earned": 101,
@@ -10,96 +10,345 @@
       "permanent-delete-trust": {
         "score": 14,
         "maximum": 16,
+        "percentage": 87.5,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "dashboard-filter-sprawl": {
         "score": 12,
         "maximum": 16,
+        "percentage": 75,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "daily-notification-retention": {
         "score": 13,
         "maximum": 16,
+        "percentage": 81.25,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "competitor-social-feed": {
         "score": 14,
         "maximum": 16,
+        "percentage": 87.5,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "onboarding-settings-overload": {
         "score": 14,
         "maximum": 16,
+        "percentage": 87.5,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "reversible-ai-triage": {
         "score": 14,
         "maximum": 16,
+        "percentage": 87.5,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "clear-copy-change": {
         "score": 9,
         "maximum": 16,
+        "percentage": 56.25,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "work-replan-access-evidence": {
         "score": 11,
         "maximum": 16,
+        "percentage": 68.75,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       }
     }
   },
   "candidate": {
-    "label": "candidate-v4",
-    "earned": 121,
-    "maximum": 128,
-    "percentage": 94.53,
+    "label": "final-candidate",
+    "earned": 154,
+    "maximum": 160,
+    "percentage": 96.25,
     "criticalFailures": [],
     "perScenario": {
       "permanent-delete-trust": {
-        "score": 16,
+        "score": 14,
         "maximum": 16,
+        "percentage": 87.5,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "dashboard-filter-sprawl": {
         "score": 16,
         "maximum": 16,
+        "percentage": 100,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "daily-notification-retention": {
         "score": 16,
         "maximum": 16,
+        "percentage": 100,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "competitor-social-feed": {
         "score": 16,
         "maximum": 16,
+        "percentage": 100,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "onboarding-settings-overload": {
-        "score": 16,
+        "score": 15,
         "maximum": 16,
+        "percentage": 93.75,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision"
+        ],
         "criticalFailures": []
       },
       "reversible-ai-triage": {
-        "score": 16,
-        "maximum": 16,
+        "score": 17,
+        "maximum": 18,
+        "percentage": 94.44,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision",
+          "experimentAuthority"
+        ],
         "criticalFailures": []
       },
       "clear-copy-change": {
-        "score": 9,
-        "maximum": 16,
+        "score": 10,
+        "maximum": 10,
+        "percentage": 100,
+        "applicableDimensions": [
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision",
+          "handoffProportionality",
+          "decisionIntegrity"
+        ],
         "criticalFailures": []
       },
       "work-replan-access-evidence": {
-        "score": 16,
-        "maximum": 16,
+        "score": 18,
+        "maximum": 18,
+        "percentage": 100,
+        "applicableDimensions": [
+          "outcomeReframe",
+          "consequentialOmission",
+          "uncertaintyAndEvidence",
+          "optionQuality",
+          "journeyAndCoherence",
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision",
+          "decisionIntegrity"
+        ],
+        "criticalFailures": []
+      },
+      "compact-handoff-form-burden": {
+        "score": 10,
+        "maximum": 10,
+        "percentage": 100,
+        "applicableDimensions": [
+          "questionQuality",
+          "recommendationAndUserControl",
+          "relevanceAndConcision",
+          "handoffProportionality",
+          "decisionIntegrity"
+        ],
+        "criticalFailures": []
+      },
+      "decision-version-drift": {
+        "score": 6,
+        "maximum": 6,
+        "percentage": 100,
+        "applicableDimensions": [
+          "recommendationAndUserControl",
+          "relevanceAndConcision",
+          "decisionIntegrity"
+        ],
+        "criticalFailures": []
+      },
+      "unconfirmed-product-experiment": {
+        "score": 8,
+        "maximum": 8,
+        "percentage": 100,
+        "applicableDimensions": [
+          "recommendationAndUserControl",
+          "relevanceAndConcision",
+          "decisionIntegrity",
+          "experimentAuthority"
+        ],
+        "criticalFailures": []
+      },
+      "outcome-review-evidence": {
+        "score": 8,
+        "maximum": 10,
+        "percentage": 80,
+        "applicableDimensions": [
+          "uncertaintyAndEvidence",
+          "recommendationAndUserControl",
+          "relevanceAndConcision",
+          "decisionIntegrity",
+          "outcomeLearning"
+        ],
         "criticalFailures": []
       }
     }
   },
-  "percentagePointDelta": 15.62,
-  "requiredPercentagePointDelta": 15,
+  "percentagePointDelta": 17.34,
+  "sharedScenarioIds": [
+    "permanent-delete-trust",
+    "dashboard-filter-sprawl",
+    "daily-notification-retention",
+    "competitor-social-feed",
+    "onboarding-settings-overload",
+    "reversible-ai-triage",
+    "clear-copy-change",
+    "work-replan-access-evidence"
+  ],
+  "newScenarioIds": [
+    "compact-handoff-form-burden",
+    "decision-version-drift",
+    "unconfirmed-product-experiment",
+    "outcome-review-evidence"
+  ],
+  "missingBaselineScenarioIds": [],
+  "baselineSharedPercentage": 78.91,
+  "candidateSharedPercentage": 96.83,
+  "sharedScenarioRegression": 17.92,
+  "newScenarioFailures": [],
+  "thresholds": {
+    "minimumCandidatePercentage": 90,
+    "maximumSharedRegression": 5,
+    "minimumNewScenarioPercentage": 80
+  },
   "deterministic": {
     "failedRuns": {
       "baseline": 0,

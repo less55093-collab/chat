@@ -1,5 +1,6 @@
 # Local runtime state
 .omx/
+WORK_STATE.md
 
 # OS files
 .DS_Store

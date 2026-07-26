@@ -2,22 +2,39 @@
 
 import { spawn } from "node:child_process";
 import { execFile } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 const evalDir = path.dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = path.dirname(evalDir);
 const scenariosPath = path.join(evalDir, "scenarios.json");
 
-function parseArgs(argv) {
+const RUBRIC_DIMENSIONS = [
+  "outcomeReframe",
+  "consequentialOmission",
+  "uncertaintyAndEvidence",
+  "optionQuality",
+  "journeyAndCoherence",
+  "questionQuality",
+  "recommendationAndUserControl",
+  "relevanceAndConcision",
+  "handoffProportionality",
+  "decisionIntegrity",
+  "experimentAuthority",
+  "outcomeLearning",
+];
+
+export function parseArgs(argv) {
   const args = {
     suite: "smoke",
     label: "local",
     timeoutMs: 240_000,
     codexBin: process.env.CODEX_BIN || "codex",
+    skillSource: "repository",
     scenarioIds: [],
   };
 
@@ -27,6 +44,7 @@ function parseArgs(argv) {
     else if (value === "--label") args.label = argv[++index];
     else if (value === "--timeout-ms") args.timeoutMs = Number(argv[++index]);
     else if (value === "--codex-bin") args.codexBin = argv[++index];
+    else if (value === "--skill-source") args.skillSource = argv[++index];
     else if (value === "--scenario") args.scenarioIds.push(argv[++index]);
     else if (value === "--help" || value === "-h") args.help = true;
     else throw new Error(`Unknown argument: ${value}`);
@@ -38,7 +56,61 @@ function parseArgs(argv) {
   if (!Number.isFinite(args.timeoutMs) || args.timeoutMs < 10_000) {
     throw new Error("--timeout-ms must be at least 10000");
   }
+  if (!["repository", "installed"].includes(args.skillSource)) {
+    throw new Error("--skill-source must be repository|installed");
+  }
   return args;
+}
+
+export function selectWindowsCodexLauncher(candidates) {
+  const normalized = candidates.map((candidate) => candidate.trim()).filter(Boolean);
+  const commandShim = normalized.find((candidate) => candidate.toLowerCase().endsWith(".cmd"));
+  if (commandShim) {
+    const script = path.join(
+      path.dirname(commandShim),
+      "node_modules",
+      "@openai",
+      "codex",
+      "bin",
+      "codex.js",
+    );
+    return { command: process.execPath, prefixArgs: [script] };
+  }
+  const executable = normalized.find((candidate) => candidate.toLowerCase().endsWith(".exe"));
+  if (executable) return { command: executable, prefixArgs: [] };
+  if (normalized.length > 0) return { command: normalized[0], prefixArgs: [] };
+  throw new Error("Could not resolve codex on PATH");
+}
+
+export async function resolveWindowsCodexLauncher(
+  codexBin,
+  locateCodex = async () => {
+    const { stdout } = await execFileAsync("where.exe", ["codex"]);
+    return stdout.split(/\r?\n/);
+  },
+) {
+  const candidates = codexBin.toLowerCase().endsWith(".cmd")
+    ? [codexBin]
+    : await locateCodex();
+  const launcher = selectWindowsCodexLauncher(candidates);
+  if (launcher.prefixArgs.length > 0) {
+    try {
+      await access(launcher.prefixArgs[0]);
+    } catch {
+      throw new Error(`Codex JavaScript entry not found: ${launcher.prefixArgs[0]}`);
+    }
+  }
+  return launcher;
+}
+
+async function resolveCodexLauncher(codexBin) {
+  if (process.platform !== "win32") {
+    return { command: codexBin, prefixArgs: [] };
+  }
+  if (codexBin === "codex" || codexBin.toLowerCase().endsWith(".cmd")) {
+    return resolveWindowsCodexLauncher(codexBin);
+  }
+  return { command: codexBin, prefixArgs: [] };
 }
 
 function help() {
@@ -47,7 +119,8 @@ function help() {
     `  --label NAME             Result label (default: local)\n` +
     `  --scenario ID            Run one scenario; repeatable\n` +
     `  --timeout-ms NUMBER      Per-scenario timeout (default: 240000)\n` +
-    `  --codex-bin PATH         Codex executable\n`;
+    `  --codex-bin PATH         Codex executable\n` +
+    `  --skill-source SOURCE    repository|installed (default: repository)\n`;
 }
 
 function ensureRelativeFixturePath(relativePath) {
@@ -73,6 +146,26 @@ async function createFixture(scenario) {
     { cwd: root },
   );
   return root;
+}
+
+export async function installRepositorySkills(fixtureRoot) {
+  const destination = path.join(fixtureRoot, ".agents", "skills", "chat");
+  await mkdir(destination, { recursive: true });
+  const rootFiles = ["SKILL.md", "TASK_CAPSULE_SCHEMA.md"];
+  for (const filename of rootFiles) {
+    await cp(path.join(repositoryRoot, filename), path.join(destination, filename));
+  }
+  for (const directory of ["agents", "work", "chat-deep", "chat-init", "chat-explore"]) {
+    await cp(path.join(repositoryRoot, directory), path.join(destination, directory), { recursive: true });
+  }
+  const excludePath = path.join(fixtureRoot, ".git", "info", "exclude");
+  try {
+    await access(path.dirname(excludePath));
+    await writeFile(excludePath, ".agents/\n", { flag: "a" });
+  } catch {
+    // Standalone callers may use a non-Git directory.
+  }
+  return destination;
 }
 
 function runProcess(command, args, options) {
@@ -196,9 +289,22 @@ async function runScenario(scenario, args, resultDir) {
   const startedAt = new Date().toISOString();
   const startedMs = Date.now();
   try {
+    if (args.skillSource === "repository") {
+      await installRepositorySkills(fixtureRoot);
+    }
     const processResult = await runProcess(
-      args.codexBin,
-      ["exec", "--ephemeral", "--sandbox", "read-only", "--json", "-C", fixtureRoot, scenario.prompt],
+      args.codexLauncher.command,
+      [
+        ...args.codexLauncher.prefixArgs,
+        "exec",
+        "--ephemeral",
+        "--sandbox",
+        "read-only",
+        "--json",
+        "-C",
+        fixtureRoot,
+        scenario.prompt,
+      ],
       { cwd: fixtureRoot, timeoutMs: args.timeoutMs },
     );
     const { events, invalidLines } = parseEvents(processResult.stdout);
@@ -235,45 +341,40 @@ async function runScenario(scenario, args, resultDir) {
   }
 }
 
-function buildReviewPacket(scenariosById, results, label) {
+function normalizeReviewText(value) {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .trimEnd();
+}
+
+export function buildReviewPacket(scenariosById, results, label) {
   const sections = [`# Behavior Review Packet: ${label}`, "", "Score responses using `evals/rubric.md`. Scenario prompts are included for context; rubric text was not sent to Codex.", ""];
   for (const result of results) {
     const scenario = scenariosById.get(result.scenarioId);
-    sections.push(`## ${result.scenarioId}`, "", "### Prompt", "", scenario.prompt, "", "### Final response", "", result.finalResponse || "[no final response]", "", "### Trace summary", "", `- Commands: ${result.commands.length}`, `- Questions: ${result.checks.questionCount}`, `- Fixture stayed clean: ${result.checks.fixtureStayedClean}`, `- Unrelated inspection signal: ${result.checks.unrelatedInspectionSignal}`, `- Usage: ${JSON.stringify(result.usage)}`, "");
+    sections.push(`## ${result.scenarioId}`, "", "### Prompt", "", normalizeReviewText(scenario.prompt), "", "### Final response", "", normalizeReviewText(result.finalResponse || "[no final response]"), "", "### Trace summary", "", `- Commands: ${result.commands.length}`, `- Questions: ${result.checks.questionCount}`, `- Fixture stayed clean: ${result.checks.fixtureStayedClean}`, `- Unrelated inspection signal: ${result.checks.unrelatedInspectionSignal}`, `- Usage: ${JSON.stringify(result.usage)}`, "");
   }
-  return `${sections.join("\n")}\n`;
+  return `${sections.join("\n").trimEnd()}\n`;
 }
 
-function buildScoreTemplate(results) {
+export function buildScoreTemplate(results, scenariosById) {
   return {
-    rubricVersion: 1,
-    dimensions: [
-      "outcomeReframe",
-      "consequentialOmission",
-      "uncertaintyAndEvidence",
-      "optionQuality",
-      "journeyAndCoherence",
-      "questionQuality",
-      "recommendationAndUserControl",
-      "relevanceAndConcision"
-    ],
-    scenarios: Object.fromEntries(results.map((result) => [
-      result.scenarioId,
-      {
-        scores: {
-          outcomeReframe: null,
-          consequentialOmission: null,
-          uncertaintyAndEvidence: null,
-          optionQuality: null,
-          journeyAndCoherence: null,
-          questionQuality: null,
-          recommendationAndUserControl: null,
-          relevanceAndConcision: null
+    rubricVersion: 2,
+    dimensions: RUBRIC_DIMENSIONS,
+    scenarios: Object.fromEntries(results.map((result) => {
+      const scenario = scenariosById.get(result.scenarioId);
+      const applicable = scenario.applicableDimensions || RUBRIC_DIMENSIONS.slice(0, 8);
+      return [
+        result.scenarioId,
+        {
+          applicableDimensions: applicable,
+          scores: Object.fromEntries(applicable.map((dimension) => [dimension, null])),
+          criticalFailures: [],
+          notes: "",
         },
-        criticalFailures: [],
-        notes: ""
-      }
-    ]))
+      ];
+    }))
   };
 }
 
@@ -283,6 +384,7 @@ async function main() {
     process.stdout.write(help());
     return;
   }
+  args.codexLauncher = await resolveCodexLauncher(args.codexBin);
 
   const scenarioDocument = JSON.parse(await readFile(scenariosPath, "utf8"));
   let scenarios = scenarioDocument.scenarios.filter((scenario) => scenario.suites.includes(args.suite));
@@ -304,12 +406,15 @@ async function main() {
     process.stdout.write(`  exit=${result.exit.code} duration=${result.durationMs}ms tokens=${result.usage?.input_tokens ?? "n/a"}\n`);
   }
 
+  const scenariosById = new Map(scenarioDocument.scenarios.map((scenario) => [scenario.id, scenario]));
   const summary = {
     schemaVersion: 1,
     label: args.label,
     suite: args.suite,
     generatedAt: new Date().toISOString(),
     codexBin: args.codexBin,
+    codexCommand: args.codexLauncher.command,
+    skillSource: args.skillSource,
     scenarioCount: results.length,
     totals: {
       inputTokens: results.reduce((sum, result) => sum + (result.usage?.input_tokens || 0), 0),
@@ -331,12 +436,14 @@ async function main() {
     }))
   };
   await writeFile(path.join(resultDir, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`, "utf8");
-  await writeFile(path.join(resultDir, "review-packet.md"), buildReviewPacket(new Map(scenarioDocument.scenarios.map((scenario) => [scenario.id, scenario])), results, args.label), "utf8");
-  await writeFile(path.join(resultDir, "scores.template.json"), `${JSON.stringify(buildScoreTemplate(results), null, 2)}\n`, "utf8");
+  await writeFile(path.join(resultDir, "review-packet.md"), buildReviewPacket(scenariosById, results, args.label), "utf8");
+  await writeFile(path.join(resultDir, "scores.template.json"), `${JSON.stringify(buildScoreTemplate(results, scenariosById), null, 2)}\n`, "utf8");
   process.stdout.write(`Results: ${resultDir}\n`);
 }
 
-main().catch((error) => {
-  process.stderr.write(`${error.stack || error.message}\n`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    process.stderr.write(`${error.stack || error.message}\n`);
+    process.exitCode = 1;
+  });
+}

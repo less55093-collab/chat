@@ -1,4 +1,4 @@
 interface:
   display_name: "Work"
-  short_description: "Execute confirmed plans with evidence and control"
-  default_prompt: "Use $work to execute my confirmed product direction, verify the real behavior, run only bounded in-scope experiments, and stop with a Product Replan Proposal before pursuing any evidence-driven alternative."
+  short_description: "Execute confirmed plans with bounded autonomy"
+  default_prompt: "Use $work to execute the latest confirmed decision, keep implementation probes local or sandboxed, require a separately confirmed Product Experiment Capsule for real-world exposure, verify delivery and outcomes separately, and stop with a Product Replan Proposal before pursuing another direction."
