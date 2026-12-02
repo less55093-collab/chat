@@ -1,5 +1,6 @@
-# Local runtime state
+# Local runtime and research state
 .omx/
+.research/
 
 # OS files
 .DS_Store

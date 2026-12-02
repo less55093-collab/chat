@@ -1,4 +1,4 @@
 interface:
   display_name: "Work"
-  short_description: "Execute confirmed plans with evidence and control"
-  default_prompt: "Use $work to execute my confirmed product direction, verify the real behavior, run only bounded in-scope experiments, and stop with a Product Replan Proposal before pursuing any evidence-driven alternative."
+  short_description: "Execute confirmed plans with checkpoints and craft"
+  default_prompt: "Execute my confirmed direction, activate any mounted specialist skills, pause only at agreed checkpoints or hard blockers, verify real rendered or runtime behavior honestly, and stop with a plain-language Replan Proposal if new evidence invalidates a core assumption."

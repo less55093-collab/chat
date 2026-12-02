@@ -1,4 +1,4 @@
 interface:
   display_name: "Chat Explore"
-  short_description: "Explore distinct product paths before committing"
-  default_prompt: "Use $chat-explore to compare meaningfully different direct, workflow, smaller, no-build, and experiment paths when relevant, then recommend the option that best serves the user outcome without changing files."
+  short_description: "Compare distinct directions in plain language"
+  default_prompt: "Propose 3-5 genuinely distinct approaches across workflow, scope, visual style, or strategy in plain scannable language, recommend the strongest option, and let me pick via the native multiple-choice tool without changing files."

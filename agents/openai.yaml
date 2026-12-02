@@ -1,4 +1,4 @@
 interface:
   display_name: "Chat"
-  short_description: "Read-only product co-design before implementation"
-  default_prompt: "Use $chat to uncover the outcome behind my request, challenge the largest omission, make the weakest assumption, cheapest validation, and reversal condition explicit, compare smaller, no-build, and reversible-experiment paths when useful, ask at most three single-answer decision-changing questions, and produce a user-controlled $work handoff without changing files."
+  short_description: "Align any requirement in plain language before work"
+  default_prompt: "Align my requirement in plain everyday language: lead with a clear recommendation, surface only the biggest rework risk, load the matching domain guide and any specialist skill progressively, use the native multiple-choice question tool with a recommended default, and produce a concise two-layer work handoff without modifying project files."

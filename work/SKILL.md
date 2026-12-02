@@ -1,287 +1,90 @@
 ---
 name: work
-description: Execute a confirmed $chat plan only after the user explicitly invokes $work. Consume the selected product direction and task capsules instead of inventing a new plan; use simple-main, state-main, or delegated-state as specified. Implement and verify scoped tasks, execute confirmed bounded reversible experiments, preserve Git and real-world delivery truth, and turn material contradictory evidence into a user-controlled Product Replan Proposal before researching or implementing another direction.
+description: Execute a confirmed chat plan only after explicit work invocation (/work or $work) — across code, frontend/UI, websites, visual assets, documents, scripts, and bounded pilots. Consume the user's chosen direction, mounted specialist skills (such as frontend or design skills), and mandatory checkpoints without inventing a new plan. Verify real rendered or runtime behavior honestly, pause only at agreed checkpoints or hard blockers, and stop with a plain-language Replan Proposal whenever new evidence invalidates a core plan assumption.
 ---
 
-# Work
+# Work — Controlled Execution & Verification
 
 ## Purpose
 
-Execute the user's confirmed direction end to end. `$work` owns implementation quality, evidence, verification, and delivery truth. It does not reopen product discovery by default and does not silently substitute a technically convenient direction for the selected product outcome.
+Turn the user's confirmed `chat` handoff into verified, high-craft results without scope drift or mid-flight noise.
 
-The shared contract is `TASK_CAPSULE_SCHEMA.md`. Read it with the handoff when available; do not redefine the handoff inside the execution log.
+Resolve the shared contract only from known sibling paths: `../TASK_CAPSULE_SCHEMA.md` (nested `chat/work/SKILL.md` layout) or `../chat/TASK_CAPSULE_SCHEMA.md` (flat `work/SKILL.md` layout). Never run broad `find`/`ls` scans across `$HOME` or global skill directories. If neither path exists, execute directly from the confirmed handoff and note the missing schema file.
 
-When this skill is loaded from an installed layout, resolve the contract only from the known sibling location: `../chat/TASK_CAPSULE_SCHEMA.md` from a top-level `work/SKILL.md`, or `../TASK_CAPSULE_SCHEMA.md` from a nested `chat/work/SKILL.md`. Do not scan `$CODEX_HOME/skills`, other skill roots, or home-directory content to discover it. If neither exact path exists, continue from the confirmed handoff and report the missing contract instead of broadening inspection.
+## Invocation & Authority Gate
 
-## Invocation And Direction Gate
+- **Explicit `work` required**: Run only when `work` (`/work` or `$work`) is explicitly invoked.
+- **User direction wins**: Execute the confirmed `Outcome & direction` from the handoff—never silently swap back to an earlier AI suggestion the user declined.
+- **Check only applicable boundaries**: Require clear scope, non-goals, acceptance, and verification. For tiny atomic edits (`simple-main`), infer minor safe details and state them; for complex, visual, stateful, or pilot tasks, stop and ask before editing if a safety-critical boundary is missing.
 
-- Run only after the user explicitly invokes `$work`.
-- Require a confirmed plan or task capsule. For a truly small, low-risk request, infer only minor safe fields and report the inference.
-- For complex, stateful, product-changing, experimental, real-environment-sensitive, branched, tool-like, or research-backed work, stop before editing if applicable critical fields are missing.
-- Treat the handoff's `User decision` and chosen product direction as authoritative.
-- Do not change to the AI's earlier recommendation if the user selected another path.
-- Do not treat broad permission to "make it better" as permission to change the confirmed outcome, main journey, external state, or write scope.
+## Specialist Skill Activation (Co-Execution)
 
-At startup, restate internally:
+If the handoff specifies **`Mounted specialist skills`** (or clearly targets a domain covered by an installed craft skill in the session's skill registry, such as frontend/UI design, website building, anti-slop critique, slide decks, or doc tools):
+1. Read that specialist skill's `SKILL.md` (and its required craft/quality-floor reference) directly from its listed path.
+2. **Apply its full craft & quality standards** inside the confirmed write scope (e.g., locking `DESIGN.md` tokens, banning generic AI slop, inspecting real desktop + mobile rendered views before declaring UI work done).
+3. `work`'s scope, Git safety, and mandatory checkpoints still govern **what files may change** and **when to pause**.
 
-- the underlying outcome and selected direction
-- the user-visible success signal
-- the active task's allowed read/write scope and non-goals
-- the weakest execution assumption that could make the task wrong
-- the verification evidence needed to prove the riskiest behavior
+## Git & Workspace Safety Gate
 
-Keep product priorities intact during implementation: core value, main journey, simplicity, trust, business outcome, feature richness, then technical elegance unless the confirmed plan says otherwise.
+Before any write:
+1. Check `git status --short` (when Git is available) and preserve all pre-existing user changes.
+2. Never run destructive resets (`git reset --hard`, `git checkout --`) or touch files outside allowed write scope.
+3. Never commit, push, switch branches, or deploy to production unless the confirmed plan or user explicitly authorizes that exact step.
+4. If an unexpected local edit directly collides with the active task, stop and ask.
 
-## Git Safety Gate
+## Execution Modes & Mandatory Checkpoints
 
-Before editing:
+Honor the confirmed `Mandatory checkpoints`:
+- **Stay quiet between checkpoints**: Do not interrupt the user with routine status pings or minor implementation trivia.
+- **Stop cleanly at every agreed checkpoint** (e.g., after rendering 2–3 hero mockups for visual selection, or right before live deployment/external side effects): show or open the artifact clearly, summarize what to look at in 2–3 plain lines, and call the active harness's structured question tool (`ask_question` / `AskUserQuestion` / `request_user_input` / equivalent) to get the user's pick or go-ahead.
 
-1. Confirm the workspace is a Git worktree when Git is available.
-2. Capture `git status --short` and identify pre-existing user changes.
-3. Preserve all user-owned and unrelated changes.
-4. Do not use broad destructive commands such as `git reset --hard` or `git checkout --`.
-5. Do not stage, commit, amend, push, switch branches, or create a pull request unless the user explicitly requested it.
-6. If an unexpected change directly conflicts with the active task, stop and ask. Otherwise leave it untouched.
+### Mode Selection
+- **`simple-main`**: Single small, low-risk task. Edit directly without creating `WORK_STATE.md` or child agents.
+- **`state-main`**: Multi-step or resumable work. Track progress in root `WORK_STATE.md` (`pending -> ready -> implementing -> main_verify -> done`), finishing and verifying one active task before starting the next.
+- **`delegated-state`**: Multi-task work with scoped subagents. Pass each child only its task's allowed read/write scope, acceptance, and non-goals; review the diff and rerun verification in the main agent before marking `done`.
+- **`branched` topology**: Attempt confirmed branches in order inside isolated write scopes; roll back safely on failure before trying the next confirmed branch, or trigger Replan if all fail.
 
-If Git is unavailable, record that limitation and use precise file-level review instead of pretending the safety gate passed.
+## Bounded Pilot Execution
 
-## Startup Validation
+Execute an experiment only when the handoff includes an `Experiment Capsule` (or explicit bounded pilot latitude):
+1. Verify isolation, cohort/fixture boundary, and instant shutoff/rollback **before** exposure.
+2. Record real observed signals—never extrapolate or invent metrics.
+3. Stop immediately if a guardrail or failure signal trips, and trigger the Replan Protocol.
 
-Check only fields applicable to the task.
+## Plain-Language Replan Protocol (Contradictory Evidence Gate)
 
-- **Product continuity**: Outcome Frame, Product Decision Check, and user choice are present when the work changes product behavior or follows a challenged request.
-- **Task integrity**: purpose, exact work, allowed scope, non-goals, acceptance, verification, and dependencies are clear.
-- **Experiment integrity**: hypothesis, isolation, signals, window, rollback, and post-result decision exist before executing an experiment.
-- **Real-world readiness**: required accounts, roles, permissions, data, sessions, devices, services, or deployment conditions are available or accurately marked unverified.
-- **Reuse integrity**: adopted source, adoption path, and custom-code boundary are consistent with the tasks.
-- **Branch integrity**: success, failure, branch-local scope, rollback, and convergence are defined.
+Differentiate normal bug-fixing from a broken plan:
+- **Repair in scope**: A test fails or an edge case needs fixing inside the confirmed direction → fix and re-verify directly.
+- **Trigger Replan**: Repository facts, logs, user evidence, or pilot results **invalidate the core causal assumption**, require changing a different subsystem/permission boundary, break allowed write scope, or make the chosen path unable to achieve the outcome.
 
-Do not reject an atomic copy or configuration change because irrelevant conditional sections are absent. Do reject missing boundaries that could cause irreversible or out-of-scope work.
+When Replan triggers:
+1. **Stop immediately** before editing out-of-scope files, starting external research, or implementing an unapproved alternative. Inspect only enough read-only context to verify the contradiction.
+2. **Present a crisp, plain-language Replan Proposal** (no bureaucratic wall of labels):
+   - **为什么停下（实锤证据与影响）**：用大白话直接说清发现了什么事实、推翻了原计划的哪个前提，以及为什么继续按原计划改会白忙活（如：*“访谈和日志显示提醒邮件已经送达且被打开，真正卡住是因为审批页对 reviewer 返回 `403` 无权限；继续加密集提醒打不通审批”*）。
+   - **当前状态**：说明已读了什么、改没改文件、需不需要回滚（保持工作区干净）。
+   - **我的建议与可选路径**：明确推荐最合理的下一步（如改走根因修复或先做只读排查），并列出 2–4 个真实可行路径（含较小排查路径、维持原计划的后果、或直接停止）的成本与可逆性。
+   - **未获确认前绝不越界**：明确声明在你拍板前，不会擅自检查无关模块、修改原目标文件或直接动手改替代方案。
+3. **Ask the user to choose**: Call the host's native structured question tool (`ask_question` / `AskUserQuestion` / `request_user_input` / equivalent) with your recommended option first; in headless environments without the tool, end with a clear single choice prompt.
 
-## Execution Modes
+## Verification & Honest Delivery Truth
 
-### `simple-main`
+Exercise changed behavior at least once with the strongest available check:
+- **Code / logic / APIs**: Run targeted unit/integration tests or CLI commands and read actual output.
+- **Frontend / Websites / Visuals**: Render in browser/preview when available, inspect desktop & mobile viewports, verify zero broken assets, layout collisions, or template slop.
+- **Documents / Content**: Verify every factual claim traces to source material, placeholders are clearly marked, and links/formatting hold.
+- **External / Real-World**: Never claim *"ready for production use"* from local mocks alone. State honest Delivery truth (`locally verified`, `simulated only`, `pending user/real-env verification`, or `verified in real environment`).
 
-Use the main agent directly. Do not create `WORK_STATE.md` and do not spawn a child agent.
+## Concise Closeout
 
-1. Confirm the compact capsule and Git baseline.
-2. Run the implementation pressure check.
-3. Make the smallest scoped change.
-4. Exercise the changed behavior or run the strongest applicable check.
-5. Review the diff and delivery truth.
-6. Run the polish pass and complete the Landing Checklist.
-
-### `state-main`
-
-Use root `WORK_STATE.md` as the execution source of truth. The main agent implements one active task at a time.
-
-Use these transitions:
-
-```text
-pending -> ready -> implementing -> main_verify -> done
-implementing -> needs_fix -> implementing
-main_verify -> needs_fix -> implementing
-implementing | main_verify -> replan_required -> blocked_on_user
-blocked_on_user -> ready only after the user confirms an amended direction
-done -> ready(next unblocked task)
-```
-
-For each task:
-
-1. Record `ready -> implementing`.
-2. Recheck the selected outcome, task scope, reuse boundary, and experiment boundary.
-3. Record the implementation pressure test.
-4. Implement only the active task.
-5. Run focused verification and read its output.
-6. Record `implementing -> main_verify`.
-7. Review the diff, evidence, product consequence, and delivery truth.
-8. Mark `done` only after verification passes; otherwise use `needs_fix` or `replan_required` as appropriate.
-
-### `delegated-state`
-
-Use `WORK_STATE.md`, one active task at a time, explicit child ownership, and main-agent verification.
-
-- Give the child only the active task's allowed read/write scope, context, non-goals, acceptance, verification, reuse boundary, and experiment boundary.
-- State that other agents or the user may have edits and unrelated work must not be reverted.
-- Require a File Access Request before the child reads or writes outside its scope.
-- While the child works, do not make overlapping edits.
-- Require a self-check: files changed, checks run, results, risks, and access requests.
-- The main agent reviews the diff and reruns or validates the focused verification before marking the task done.
-
-File Access Request:
-
-```text
-Requested path:
-Why needed:
-Decision that depends on it:
-Minimum useful access: summary | excerpt | full read | expanded write
-Risk if denied:
-```
-
-Prefer `deny`, `summarize`, or `excerpt` before expanding access. Record granted read or write scope in `WORK_STATE.md` before use.
-
-## Implementation Pressure Check
-
-Before each task, answer briefly in the state record when one exists:
-
-- What assumption would make this implementation fail the intended outcome even if tests pass?
-- What is the most likely way this change harms the main journey, simplicity, consistency, or trust?
-- What evidence will distinguish a real fix from a locally passing implementation?
-- Is there a smaller change inside the confirmed direction that achieves the same result?
-
-This is not permission to redesign the plan. If the answer implies a different product direction or subsystem, use the Product Replan Protocol.
-
-## Scope And Evidence Rules
-
-- Read and edit only what the active task needs. Do not inspect unrelated repositories, remotes, home-directory content, or external sites.
-- Do not fabricate analytics, user research, production behavior, or test evidence.
-- Keep user-confirmed facts, repository evidence, test results, and assumptions distinct.
-- Preserve the confirmed non-goals and custom-code boundary.
-- Use adopted packages, APIs, tools, templates, or forks as planned; do not silently rebuild their core capability.
-- Make the smallest coherent implementation, not the smallest diff that ignores the user journey.
-
-## Reversible Experiment Protocol
-
-Execute an experiment only when one of these is true:
-
-- the confirmed handoff contains an Experiment Capsule; or
-- the handoff explicitly grants bounded experimental latitude and the newly stated experiment stays inside the confirmed outcome, allowed write scope, reversibility, and acceptance boundaries.
-
-Before execution, record the complete Experiment Capsule from `TASK_CAPSULE_SCHEMA.md`. Do not infer missing failure, guardrail, observation-window, or rollback fields after making changes.
-
-During the experiment:
-
-1. Confirm the cohort or fixture and isolation boundary.
-2. Confirm rollback or shutoff works before increasing exposure.
-3. Change only the experiment's allowed scope.
-4. Record actual observations without extrapolating unavailable metrics.
-5. Stop early when a guardrail or failure signal is met.
-6. On success, continue only to the next step already confirmed in the plan.
-7. On failure or inconclusive evidence, produce a Product Replan Proposal and stop before another route.
-
-An experiment must not create irreversible data loss, uncontrolled external state, broad rollout, hidden migration, or an implementation outside the confirmed scope.
-
-## Repair Or Replan
-
-Use a normal repair loop when evidence shows an implementation defect inside the confirmed direction, such as a failing test, incorrect edge behavior, or incomplete scoped integration.
-
-Use a Product Replan Proposal when evidence materially changes any of these:
-
-- the causal explanation for the user problem
-- the underlying outcome or main journey
-- the subsystem that must change
-- the selected product direction
-- the task's allowed write scope or non-goals
-- the experiment's viability, guardrails, or rollback assumptions
-- real-world feasibility or delivery truth
-
-Do not label every inconvenience a replan. Do not hide a real direction change inside `needs_fix`.
-
-## Product Replan Protocol
-
-When triggered:
-
-1. Stop before out-of-scope edits, external research, rollout, or another implementation path.
-2. Preserve evidence and inspect only what is needed to establish the contradiction.
-3. If edits already exist, state exactly what changed and whether keeping or rolling them back is safe. Never roll back user-owned or external state without approval.
-4. Produce the `Product Replan Proposal` fields from `TASK_CAPSULE_SCHEMA.md`.
-5. Reconnect the evidence to the underlying outcome and main journey.
-6. Recommend the root-cause path when symptom work no longer solves the outcome; do not merely report `blocked`.
-7. Compare only viable alternatives by product impact, scope, cost, evidence need, and reversibility.
-8. Ask for the exact user decision needed to continue.
-9. State that no alternative search or implementation will happen until the user decides.
-
-The AI may recommend stopping, changing direction, or seeking another implementation. The user decides whether another direction should be researched or executed.
-
-If the user confirms an amended direction, update the plan or require a corrected `$chat` handoff when the change is too large to safely encode in the current capsule. Only then move `blocked_on_user -> ready`.
-
-## Branched Plans
-
-Use only branches already confirmed in the handoff.
-
-1. Complete shared prerequisites.
-2. Record branch order and capture Git status, diff summary, branch files, and pre-existing changes.
-3. Attempt only the active branch inside its local write scope.
-4. Run its explicit success and failure checks.
-5. If it succeeds, record the selected branch and continue at convergence.
-6. If it fails, record evidence and roll back only branch-local changes when safe.
-7. If rollback could affect user changes, migrations, generated assets, data, external state, or files outside the boundary, stop and ask.
-8. Try the next branch only if it was already confirmed.
-9. If all branches fail, produce a Product Replan Proposal rather than inventing branch C.
-
-## Verification
-
-Use the lightest evidence that proves the behavior, but executable behavior must be exercised at least once.
-
-- Documentation-only changes: validate structure, links, terminology, and diff.
-- Pure logic: run targeted unit tests and edge cases.
-- APIs, persistence, permissions, or integrations: run the relevant integration path.
-- User-facing flows: exercise the flow in a browser, app, or representative harness when available.
-- Typed/shared contracts: run typecheck or lint as supplemental evidence.
-- Auth, payments, private data, or untrusted input: include the relevant focused risk review.
-- External or real-environment behavior: separate local, user-assisted, real-environment, and unverified evidence.
-- Reuse work: exercise the adopted source integration rather than only local fallback code.
-
-Read command output before claiming success. If the strongest required check cannot run, record why, run the strongest narrower check, and downgrade Delivery truth.
-
-Main verification must ask:
-
-- Did the evidence exercise the riskiest behavior rather than the easiest path?
-- Could the implementation pass locally while still missing the underlying outcome?
-- Did scope, non-goals, experiment isolation, reuse boundaries, and user changes remain intact?
-- Did any real-world requirement get silently downgraded?
-- Does the user-visible result remain coherent with adjacent journey steps?
-
-## Polish Pass
-
-After all tasks pass, review the whole change once:
-
-1. Exercise the end-to-end path across task boundaries.
-2. Remove debug output, dead code, unused imports, stray files, and experiment residue not meant to remain.
-3. Check obvious wrong inputs, empty states, recovery, and rollback paths within scope.
-4. Check naming, UX copy, contracts, and documentation for cross-task consistency.
-5. Read the diff as a maintainer without conversation context.
-
-Fix small in-scope issues directly. If polish reveals a different product direction or broad structural change, use the Product Replan Protocol.
-
-## Completion
-
-Complete only when every planned task is verified and no user decision remains open.
-
-- Run the final whole-change verification sweep.
-- Update `WORK_STATE.md` to `complete` only for stateful modes.
-- Summarize the user-visible outcome, files changed, mode, topology, and child-agent use.
-- Report execution evidence: what ran and what was observed.
-- Report real-world verification and the exact Delivery truth statement.
-- Report remaining risks, skipped checks, deferred items, and any experiment result.
-- Leave planned inspection processes running unless doing so would be unsafe, costly, resource-heavy, or noisy; report URL, port, PID, or session, or provide the restart command.
-- End with the Landing Checklist.
-
-### Landing Checklist
-
-Include every item or explicitly state `无`:
+Keep completion replies brief, plain-spoken, and easy to scan:
+1. **已完成结果**：1–3 句大白话说明做成了什么、改了哪些文件。
+2. **验证与真实度**：跑了什么检查、看到了什么结果，以及哪些外部条件仍待真实验证。
+3. **落地清单**（无对应项直接写 `无`，一眼扫完）：
 
 ```text
 落地清单
-
-环境变量 / 配置变更：
-  - ... 或 无
-
-迁移 / 初始化命令：
-  - ... 或 无
-
-启动 / 重启步骤：
-  - ... 或 无需重启
-
-运行中进程：
-  - URL、端口、PID、session，或 无
-
-验收动作：
-  - 用户现在如何确认结果
-
-已知限制：
-  - 未验证条件、环境差异或 无
-
-结论：
-  "$work 完成后即可直接使用" 或 "需要完成以上步骤后方可使用"
+- 配置 / 迁移 / 重启步骤：... 或 无
+- 运行中预览或进程：URL / 端口 / PID，或 无
+- 你现在怎么验收：一句话操作指引
+- 未验证限制：... 或 无
 ```

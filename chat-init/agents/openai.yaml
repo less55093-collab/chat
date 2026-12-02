@@ -1,4 +1,4 @@
 interface:
   display_name: "Chat Init"
-  short_description: "Establish the product foundation before project documents"
-  default_prompt: "Use $chat-init to clarify the product thesis, core user, desired behavior, main journey, success signal, largest omission, and weakest assumption; activate only relevant specialist lenses, then create only the minimal confirmed project documents without scaffolding product code."
+  short_description: "Align project foundation and create minimal docs"
+  default_prompt: "Clarify the core goal, audience, visual or technical direction, and boundaries in plain language via the native multiple-choice tool, then create only the minimal confirmed project documents without scaffolding code."

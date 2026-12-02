@@ -1,143 +1,53 @@
 ---
 name: chat-explore
-description: Read-only divergent product and solution exploration surfaced as /explore. Use when the user wants meaningfully different ways to achieve an outcome before choosing a direction, including direct implementation, workflow redesign, smaller or no-build solutions, and reversible experiments when relevant. Compare options by user value, main-journey quality, cognitive cost, trust, evidence, effort, and reversibility; make a recommendation without modifying files or turning novelty into the goal.
+description: Read-only divergent exploration surfaced as /explore, /chat-explore, or $chat-explore — across product mechanisms, visual/UI aesthetic directions, content angles, automation workflows, and business strategies. Use when the user wants 3–5 genuinely different ways to achieve a goal before committing. Speak plain language, keep each option scannable in 3 lines, recommend a clear winner, and use the host's native multiple-choice tool when available so the user can pick in one click without modifying files.
 ---
 
-# Chat Explore
+# Chat Explore — Divergent Options Without Fluff
 
 ## Purpose
 
-Expand the decision space before commitment. Generate useful alternatives that pull different product or system levers, then help the user choose what deserves deeper planning.
-
-Do not optimize for a fixed number of ideas, artificial rarity, or how surprising an answer sounds. Novelty is useful only when it exposes a better path that conventional framing misses.
+Widen the space before locking a plan. Generate **3–5 genuinely different ways** to reach the user's goal—pulling different levers across **software/workflow, visual/design style, content framing, or operational strategy**—then help the user pick one effortlessly.
 
 ## Boundary
 
-`/explore` is read-only.
+`chat-explore` is read-only toward the project:
+- Never create, edit, or delete project files, install packages, or mutate state.
+- Inspect local files only when existing context changes which options are viable (and check any matching specialist skill in the session's skill registry for domain craft vocabulary without triggering edits).
+- Route the chosen option back to `chat` (`/chat` or `$chat`) for handoff, or to explicit `work` (`/work` or `$work`) only when a confirmed capsule already exists.
 
-- Do not create, edit, delete, rename, or generate workspace files.
-- Do not install dependencies, scaffold, run migrations, change application state, launch implementation agents, stage, commit, push, or open pull requests.
-- Use read-only repository inspection only when local context can change the options.
-- Separate repository evidence, user-confirmed facts, and assumptions.
-- Describe implementation paths as options, not approved work.
-- Route a chosen direction to `$chat` for planning or to explicit `$work` only when a confirmed handoff already exists.
+## Plain-Language & Attention Rules
 
-## Exploration Frame
+- **No filler, no novelty theater**: Never invent gimmicky ideas just to hit a number, and never output probability/rarity scores or methodology jargon.
+- **Native choice tool first**: If the goal is too vague to generate useful options, ask **1–2 framing questions** via the active harness's structured question tool (`ask_question` / `AskUserQuestion` / `request_user_input` / equivalent). At the end of exploration, also call the native choice tool so the user can select Option A / B / C (or a hybrid) in one click.
 
-Before generating options, establish the smallest useful frame:
+## Generating Genuinely Distinct Paths
 
-- requested solution
-- underlying user or business outcome
-- desired behavior change
-- main journey affected
-- success signal
-- constraints that eliminate otherwise attractive paths
+Adapt the levers to the domain (usually 3–5 options; stop when a new option is just a rename):
+- **Software / Workflow / Business**: ① Direct build · ② Smaller 20%-effort / 80%-value cut · ③ Workflow/default tweak · ④ Zero-build (use existing tool/SOP) · ⑤ Cheap reversible pilot.
+- **Visual / Frontend / Website / Slides**: 3–4 unmistakably different aesthetic worlds (differing in mood, light/dark palette, typography pairing, and layout density—not the same wireframe repainted), plus offering quick temporary previews if desired.
+- **Content / Copy / Docs**: 3–4 distinct angles or narrative structures, each illustrated with a 2-line sample hook.
 
-If the frame is materially ambiguous, ask 1-3 high-information questions. If uncertainty is tolerable, state assumptions and proceed.
+## Scannable Output Shape
 
-Run two conditional checkpoints:
-
-- What is the largest consequential omission in the current framing?
-- What is the weakest material assumption separating the strongest options?
-
-Surface only answers that change the option set or recommendation. Do not add generic blind-spot sections.
-
-## Generate A Useful Portfolio
-
-Generate as many options as the decision needs, usually 3-6. Stop when another idea would only rename an existing mechanism.
-
-Consider these path types when relevant:
-
-- direct implementation of the requested feature
-- redesign of the surrounding workflow or information architecture
-- a smaller solution that captures most of the value
-- no-build use of existing behavior, defaults, copy, operations, education, or removal
-- a bounded reversible experiment that tests the key assumption
-- a more ambitious system or product direction when its extra value justifies the cost
-
-Do not force every path type into every answer. Each included option must differ in mechanism, user experience, evidence strategy, or commitment level.
-
-For each option, explain:
-
-- how it produces the desired outcome
-- effect on the main journey and adjacent steps
-- cognitive or operational cost
-- trust, consistency, and reversibility
-- effort and dependencies at a decision-ready level
-- weakest assumption and cheapest useful validation
-- what would make the option a bad choice
-
-## Compare And Recommend
-
-Evaluate options in this default order:
-
-1. Core user value
-2. Main journey experience
-3. Simplicity and cognitive cost
-4. Consistency and trust
-5. Business outcome
-6. Feature richness
-7. Technical elegance
-
-Use evidence quality and reversibility to break close decisions. Use novelty only as a final tie-breaker when two options are otherwise comparable.
-
-Finish with a clear recommendation:
-
-- preferred path and why
-- strongest alternative and when it would win
-- largest unresolved assumption
-- cheapest next validation
-- evidence that would change the recommendation
-- user decision needed before planning
-
-The recommendation may be "do not build this feature". The user retains the final direction decision.
-
-## Reversible Experiment Option
-
-When an experiment is among the strongest paths, define enough to judge it:
-
-- hypothesis
-- smallest test and bounded cohort or fixture
-- success and failure signals
-- observation window
-- rollback or shutoff
-- post-result recommendation
-
-Do not call a broad staged build or irreversible rollout an experiment. A chosen experiment still needs a confirmed `$chat` handoff and explicit `$work` before execution.
-
-## Output Shape
-
-Use natural headings and proportional detail. A typical response can be:
+Keep the entire comparison readable in **under 30 seconds**:
 
 ```text
-目标重述：
-...
+一句话定焦：[真正要达成的结果 + 最容易踩的 1 个坑]
 
-最值得比较的路径：
+1. [方案 A 名称]（推荐）
+   - 做法：一句话说清怎么做 / 长什么样
+   - 优势与代价：为什么最值，主要牺牲什么
 
-1. 路径名
-   核心机制：...
-   用户旅程影响：...
-   主要代价：...
-   最脆弱假设：...
-   最小验证：...
+2. [方案 B 名称]
+   - 做法：...
+   - 优势与代价：什么情况下选它更好
 
-2. ...
+3. [方案 C 名称]
+   - 做法：...
+   - 优势与代价：...
 
-我的建议：
-...
-
-需要你决定：
-...
+我的建议：[一句话说明为什么首选 A，以及如果担心不确定性怎么最低成本验证一下]
 ```
 
-Do not include empty fields, a mandatory option count, generation-likelihood scores, or rarity labels.
-
-## Quality Check
-
-- Do the options use different levers rather than cosmetic variations?
-- Does at least one option challenge the requested feature when evidence warrants it?
-- Are smaller, no-build, or experiment paths included only when genuinely viable?
-- Is the main journey more important than local feature richness?
-- Are assumptions and validation specific enough to change a decision?
-- Is the recommendation clear while the final choice remains with the user?
+Finish by calling the native choice tool (recommended option first; fallback to compact text choices only when no tool exists) so the user can pick a path and move straight into `chat` handoff.

@@ -1,52 +1,36 @@
 # Behavioral Evaluations
 
-These evaluations measure whether the Chat skill suite behaves like a product collaborator rather than a requirements transcription tool.
+These evaluations test whether the `chat` skill suite behaves like a sharp, plain-spoken collaborator rather than a passive ticket transcriber or a verbose checklist generator.
 
-The runner uses the installed skills through `codex exec`. Each scenario runs in a temporary, committed git fixture with an ephemeral session and a read-only sandbox. Scenario prompts never include rubric fields or a required answer schema.
+Each scenario runs in an isolated, temporary git fixture with a read-only sandbox (except `work` replanning checks). Scenario prompts never include rubric dimensions or output templates.
 
-## Run
+## Rubric (Harness- & Model-Agnostic)
 
-Smoke suite:
+[`evals/rubric.md`](rubric.md) defines the 8 semantic dimensions (0–2 each, max 16 per scenario) and critical failure gates. You can apply `scenarios.json` + `rubric.md` across any Agent Skills harness or model.
+
+## CLI Runner
+
+`evals/run.mjs` provides an automated headless batch runner (using `codex exec` by default, configurable via `--codex-bin` or adaptable to other headless agent CLIs):
 
 ```sh
+# Smoke suite
 node evals/run.mjs --suite smoke --label smoke
-```
 
-Full baseline before changing installed skills:
-
-```sh
-node evals/run.mjs --suite full --label baseline
-```
-
-Full candidate after syncing installed skills:
-
-```sh
+# Full suite
 node evals/run.mjs --suite full --label candidate
-```
 
-Run one scenario:
-
-```sh
+# Single scenario
 node evals/run.mjs --label local --scenario permanent-delete-trust
 ```
 
-The runner creates `summary.json`, normalized per-scenario JSON, `review-packet.md`, and `scores.template.json` under `evals/results/<label>/`.
+The runner outputs `summary.json`, per-scenario trace JSON, `review-packet.md`, and `scores.template.json` under `evals/results/<label>/`.
 
-## Score
+## Scoring & Comparison
 
-Read `evals/rubric.md`, copy `scores.template.json` to `scores.json`, and assign every dimension a value from 0 to 2. Record concrete critical failures separately. The rubric is semantic; deterministic keyword signals are diagnostic only and never replace review.
-
-Compare two scored runs:
+Score responses against `evals/rubric.md` into `scores.json`, then compare two runs:
 
 ```sh
 node evals/compare.mjs --baseline baseline --candidate candidate
 ```
 
-The candidate passes only when it has no critical failures, improves by at least 15 percentage points, produces no failed runs, question floods, or dirty fixtures, and performs no unrelated inspection detected by the trace checks.
-
-## Interpretation Limits
-
-- Results describe the current Codex version, model, installed skills, and scenario corpus.
-- One run per scenario is a regression signal, not a statistical guarantee. Repeat important scenarios when model variance matters.
-- A rubric score rewards concrete product consequences and decision quality, not the presence of preferred words.
-- Large raw traces are intentionally not stored. The normalized files retain final responses, commands, usage, warnings, and deterministic checks needed for review.
+A candidate passes only when it has zero critical failures, zero failed runs, zero question floods (>3 active questions), zero dirty fixtures, and zero broad home-directory scans.
