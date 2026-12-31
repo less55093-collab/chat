@@ -118,3 +118,14 @@ bash scripts/install.sh --dir ~/.your-agent/skills --layout nested
 ├── agents/ & */agents/openai.yaml        # 可选的客户端 UI 展示元数据（其他平台自动忽略）
 └── evals/                                # 真实场景行为评测集与评分标准
 ```
+
+---
+
+## 延伸阅读与配套教程
+
+更多关于 AI 编程工作流、Skill / MCP 机制与终端编程工具配置的免费实战教程，整理在 **[石头星球（Stone Planet）](https://yf-mail.com/planet/)**：
+
+- [怎么用 AI 做项目：每一步都问它](https://yf-mail.com/planet/a/askai/)
+- [什么是 Skill，什么是 MCP](https://yf-mail.com/planet/a/skill/)
+- [什么是 Harness：为什么同一个模型，装进不同工具像换了个人](https://yf-mail.com/planet/a/harness/)
+- [Claude Code 安装配置教程](https://yf-mail.com/planet/a/claudecode/) · [Codex 安装配置教程](https://yf-mail.com/planet/a/connect/)
